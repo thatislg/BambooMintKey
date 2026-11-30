@@ -7,15 +7,28 @@ open Xunit
 open BambooMintKey.Core.Dictionary
 
 [<Fact>]
-let ``Default embedded dictionary loads sample entries`` () =
+let ``Default embedded dictionary loads Wave 2 entries and enforces lowercase ASCII keywords`` () =
     let entries = SymbolDictionary.getDefaultEntries ()
-    Assert.True(entries.Length >= 15)
+    Assert.True(entries.Length >= 55)
+    // Quy tắc 1 (013_04): Mọi từ khóa chỉ gồm chữ cái thường a-z, không chứa chữ số (tránh đụng phím 1-7)
+    for e in entries do
+        Assert.False(System.String.IsNullOrEmpty e.Keyword)
+        Assert.True(e.Keyword |> Seq.forall (fun c -> c >= 'a' && c <= 'z'),
+            sprintf "Invalid keyword '%s' — must be lowercase a-z only" e.Keyword)
     Assert.Contains(entries, fun e -> e.Keyword = "mui" && e.Symbols[0] = "→")
     Assert.Contains(entries, fun e -> e.Keyword = "vn" && e.Symbols[0] = "🇻🇳")
     Assert.Contains(entries, fun e -> e.Keyword = "canhbao" && e.Symbols[0] = "⚠️")
     Assert.Contains(entries, fun e -> e.Keyword = "tron" && e.Symbols[0] = "①")
     Assert.Contains(entries, fun e -> e.Keyword = "tronden" && e.Symbols[0] = "❶")
     Assert.Contains(entries, fun e -> e.Keyword = "vuong" && e.Symbols[0] = "1️⃣")
+    // Đợt 2: Toán học & Hóa học & Chỉ số trên/dưới
+    Assert.Contains(entries, fun e -> e.Keyword = "mu" && e.Symbols[0] = "²")
+    Assert.Contains(entries, fun e -> e.Keyword = "duoi" && e.Symbols[0] = "₂")
+    Assert.Contains(entries, fun e -> e.Keyword = "hoa" && e.Symbols[0] = "H₂O")
+    Assert.Contains(entries, fun e -> e.Keyword = "ion" && e.Symbols[0] = "H⁺")
+    Assert.Contains(entries, fun e -> e.Keyword = "phanung" && e.Symbols[0] = "⇌")
+    Assert.Contains(entries, fun e -> e.Keyword = "toan" && e.Symbols[0] = "√")
+    Assert.Contains(entries, fun e -> e.Keyword = "hylap" && e.Symbols[0] = "α")
 
 [<Theory>]
 [<InlineData("mui", "mui")>]
@@ -44,7 +57,7 @@ let ``lookup ranks exact match before prefix match and deduplicates`` () =
 let ``lookup supports accent-insensitive and prefix queries`` () =
     let exact = SymbolDictionary.lookup "MŨI"
     Assert.Equal("→", exact[0])
-    Assert.Equal(7, exact.Length)
+    Assert.Equal(11, exact.Length)
 
     let prefix = SymbolDictionary.lookup "ca"
     Assert.Contains("⚠️", prefix)

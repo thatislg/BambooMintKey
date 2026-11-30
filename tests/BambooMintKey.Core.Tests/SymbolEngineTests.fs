@@ -25,22 +25,22 @@ let private chars (s: string) =
 let ``Inline preview shows index for multiple candidates and cycles with Tab and Shift+Tab`` () =
     let cfg = EngineConfig.Default
 
-    // Gõ "::mui" -> "::mui → (1/7)"
+    // Gõ "::mui" -> "::mui → (1/11)"
     let s1, a1 =
         runInputs cfg ([ KeyInput.WordBreak ':'; KeyInput.WordBreak ':' ] @ chars "mui")
-    Assert.Equal(EngineAction.UpdateComposition "::mui → (1/7)", a1)
+    Assert.Equal(EngineAction.UpdateComposition "::mui → (1/11)", a1)
 
-    // Tab -> "::mui ← (2/7)"
+    // Tab -> "::mui ← (2/11)"
     let s2, a2 = TelexEngine.processKey s1 (KeyInput.Tab false) cfg
-    Assert.Equal(EngineAction.UpdateComposition "::mui ← (2/7)", a2)
+    Assert.Equal(EngineAction.UpdateComposition "::mui ← (2/11)", a2)
 
-    // Tab -> "::mui ↑ (3/7)"
+    // Tab -> "::mui ↑ (3/11)"
     let s3, a3 = TelexEngine.processKey s2 (KeyInput.Tab false) cfg
-    Assert.Equal(EngineAction.UpdateComposition "::mui ↑ (3/7)", a3)
+    Assert.Equal(EngineAction.UpdateComposition "::mui ↑ (3/11)", a3)
 
-    // Shift+Tab -> "::mui ← (2/7)"
+    // Shift+Tab -> "::mui ← (2/11)"
     let s4, a4 = TelexEngine.processKey s3 (KeyInput.Tab true) cfg
-    Assert.Equal(EngineAction.UpdateComposition "::mui ← (2/7)", a4)
+    Assert.Equal(EngineAction.UpdateComposition "::mui ← (2/11)", a4)
 
     // Space chốt riêng ký tự "←" (không thêm khoảng trắng thừa)
     let s5, a5 = TelexEngine.processKey s4 (KeyInput.WordBreak ' ') cfg
@@ -65,7 +65,7 @@ let ``Telex transformations are suspended inside symbol mode`` () =
     // "canhbao" có chứa 'a','o' nhưng không bị Telex can thiệp
     let s1, a1 =
         runInputs cfg ([ KeyInput.WordBreak ':'; KeyInput.WordBreak ':' ] @ chars "canhbao")
-    Assert.Equal(EngineAction.UpdateComposition "::canhbao ⚠️ (1/3)", a1)
+    Assert.Equal(EngineAction.UpdateComposition "::canhbao ⚠️ (1/4)", a1)
 
     let _, a2 = TelexEngine.processKey s1 (KeyInput.WordBreak ' ') cfg
     Assert.Equal(EngineAction.Commit "⚠️", a2)
@@ -209,3 +209,28 @@ let ``Digits 1-7 immediately commit corresponding candidate on current page`` ()
     let s4, a4 = TelexEngine.processKey s3 (KeyInput.Char '5') cfg
     Assert.Equal(EngineAction.UpdateComposition "::vn 🇻🇳", a4)
     Assert.NotEqual(SymbolModeState.Idle, s4.SymbolState)
+
+[<Fact>]
+let ``Wave 2 chemistry and math shortcodes commit Unicode formulas directly`` () =
+    let cfg = EngineConfig.Default
+
+    // ::hoa + '1' -> H₂O, ::hoa + '7' -> H₂SO₄
+    let sHoa, _ = runInputs cfg ([ KeyInput.WordBreak ':'; KeyInput.WordBreak ':' ] @ chars "hoa")
+    let _, aWater = TelexEngine.processKey sHoa (KeyInput.Char '1') cfg
+    Assert.Equal(EngineAction.Commit "H₂O", aWater)
+    let _, aAcid = TelexEngine.processKey sHoa (KeyInput.Char '7') cfg
+    Assert.Equal(EngineAction.Commit "H₂SO₄", aAcid)
+
+    // ::phanung + '1' -> ⇌
+    let sPu, _ = runInputs cfg ([ KeyInput.WordBreak ':'; KeyInput.WordBreak ':' ] @ chars "phanung")
+    let _, aEq = TelexEngine.processKey sPu (KeyInput.Char '1') cfg
+    Assert.Equal(EngineAction.Commit "⇌", aEq)
+
+    // ::mu + '1' -> ², ::duoi + '1' -> ₂
+    let sMu, _ = runInputs cfg ([ KeyInput.WordBreak ':'; KeyInput.WordBreak ':' ] @ chars "mu")
+    let _, aSq = TelexEngine.processKey sMu (KeyInput.Char '1') cfg
+    Assert.Equal(EngineAction.Commit "²", aSq)
+
+    let sDuoi, _ = runInputs cfg ([ KeyInput.WordBreak ':'; KeyInput.WordBreak ':' ] @ chars "duoi")
+    let _, aSub = TelexEngine.processKey sDuoi (KeyInput.Char '1') cfg
+    Assert.Equal(EngineAction.Commit "₂", aSub)

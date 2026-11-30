@@ -146,7 +146,9 @@ public unsafe class SymbolCrashRegressionTests
                 Assert.True(a1.IsUpdateComposition);
                 var (_, a2) = BridgeStateManager.ProcessWordBreak(':');
                 Assert.True(a2.IsUpdateComposition);
-                var (stM, aM) = BridgeStateManager.ProcessKey('m');
+                BridgeStateManager.ProcessKey('m');
+                BridgeStateManager.ProcessKey('u');
+                var (stM, aM) = BridgeStateManager.ProcessKey('i');
                 Assert.True(aM.IsUpdateComposition);
 
                 CompositionManager.HandleEngineAction(service, mock.ContextPtr, aM, stM.TransformedText);
