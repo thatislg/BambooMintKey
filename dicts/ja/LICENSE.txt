@@ -1,0 +1,35 @@
+BambooMintKey Japanese–Vietnamese Kana–Kanji Dictionary Data (`dicts/ja/`)
+==========================================================================
+
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+License URL: https://creativecommons.org/licenses/by-sa/4.0/
+
+IMPORTANT NOTE ON SEPARATION OF WORKS:
+This directory (`dicts/ja/`) contains standalone lexical data files distributed
+independently alongside the BambooMintKey software. While BambooMintKey's source
+code and executable binaries are licensed under the MIT License, the dictionary
+data files in this folder (`ja-kana.tsv`, `ja-kana.bin`) are derivative database
+works licensed under CC BY-SA 4.0.
+
+Attribution of Upstream Open Data Sources:
+------------------------------------------
+1. JMdict and KANJIDIC2 Dictionary Files
+   - Copyright: The Electronic Dictionary Research and Development Group (EDRDG)
+   - Official Site & Licence Notice: https://www.edrdg.org/edrdg/licence.html
+   - License: CC BY-SA 4.0
+
+2. Vietnamese Wiktionary (`vi.wiktionary.org` via Kaikki.org / Wiktextract)
+   - Authors: Wiktionary contributors & Tatu Ylonen (Wiktextract)
+   - Source: https://vi.wiktionary.org/ / https://kaikki.org/
+   - License: CC BY-SA 4.0
+
+3. CVDICT & CC-CEDICT (Cross-checked Sino-Japanese lexical glosses)
+   - CVDICT Author: Phong Phan (https://github.com/ph0ngp/CVDICT) — CC BY-SA 4.0
+   - CC-CEDICT Maintainer: MDBG (https://www.mdbg.net/chinese/dictionary?page=cc-cedict) — CC BY-SA 4.0
+
+4. OpenCC (`JPShinjitaiCharacters.txt`) & Unicode Unihan (`kVietnamese`)
+   - OpenCC: Carbo Kuo / BYVoid and contributors (https://github.com/BYVoid/OpenCC) — Apache License 2.0
+   - Unicode Unihan: Copyright (c) 1991-2026 Unicode, Inc. — Unicode License v3
+
+5. BambooMintKey Core Japanese–Vietnamese Vocabulary (`dicts/ja/ja-vi-core.tsv`)
+   - Copyright (c) 2026 Dương Gia Long and LMO contributors — MIT / CC0

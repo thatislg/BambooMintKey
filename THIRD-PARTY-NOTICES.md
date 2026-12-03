@@ -74,3 +74,25 @@ Khác với các từ điển tiếng Việt / tiếng Anh được nhúng trong
 - **Author:** Carbo Kuo (BYVoid) and contributors
 - **Source:** https://github.com/BYVoid/OpenCC
 - **License:** Apache License 2.0
+
+---
+
+## 5. Từ Điển Tiếng Nhật – Việt (`dicts/ja/`) — Phân Phối Tách Rời (Separate Data Works)
+
+Dữ liệu từ điển gõ tiếng Nhật (`dicts/ja/ja-kana.tsv`, `dicts/ja/ja-kana.bin`) được **phân phối như tệp dữ liệu độc lập** (không nhúng vào mã nguồn hay tệp thực thi `.dll`/`.exe` của BambooMintKey) dưới giấy phép **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)** kèm tệp `dicts/ja/LICENSE.txt`.
+
+### 5.1. JMdict & KANJIDIC2 (EDRDG)
+- **Description:** Japanese–Multilingual Dictionary (`JMdict`) and Kanji Database (`KANJIDIC2`)
+- **Copyright:** The Electronic Dictionary Research and Development Group (EDRDG)
+- **Source & Official Licence:** https://www.edrdg.org/edrdg/licence.html
+- **License:** Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+
+### 5.2. Vietnamese Wiktionary (via Kaikki.org / Wiktextract)
+- **Description:** Vietnamese lexical definitions and translations from `vi.wiktionary.org`
+- **Authors:** Wiktionary contributors; structured extraction by Tatu Ylonen (`wiktextract`)
+- **Source:** https://vi.wiktionary.org/ · https://kaikki.org/
+- **License:** Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+
+### 5.3. OpenCC (`JPShinjitaiCharacters.txt`) & Unicode Unihan (`kVietnamese`)
+- **OpenCC:** Carbo Kuo (BYVoid) and contributors (https://github.com/BYVoid/OpenCC) — Apache License 2.0
+- **Unicode Unihan:** Copyright (c) 1991–2026 Unicode, Inc. (https://www.unicode.org/charts/unihan.html) — Unicode License v3

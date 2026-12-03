@@ -211,7 +211,10 @@ public static unsafe class SharedMemoryManager
         pShared[25] = 1; // 1 = EnableSymbolShortcode On (Phase 13)
         pShared[26] = 1; // 1 = EnableChinesePinyin On (Phase 14)
         pShared[27] = 0; // 0 = DefaultChineseScript Simplified, 1 = Traditional
-        pShared[28] = 0xA5; // Cờ đánh dấu đã khởi tạo vùng mở rộng Phase 13/14
+        pShared[28] = 0xA5; // Cờ đánh dấu đã khởi tạo vùng mở rộng Phase 13/14 (Trung)
+        pShared[29] = 1; // 1 = EnableJapanese On (Phase 14 - Nhật)
+        pShared[30] = 0; // 0 = DefaultJapaneseScript KanjiHiragana, 1 = Katakana
+        pShared[31] = 0xA6; // Cờ đánh dấu đã khởi tạo vùng mở rộng tiếng Nhật
     }
 
     /// <summary>
@@ -350,6 +353,9 @@ public static unsafe class SharedMemoryManager
             pShared[26] = (byte)(ParseBool("enableChinesePinyin", true) ? 1 : 0);
             pShared[27] = (byte)ParseUint("defaultChineseScript", 0);
             pShared[28] = 0xA5;
+            pShared[29] = (byte)(ParseBool("enableJapanese", true) ? 1 : 0);
+            pShared[30] = (byte)ParseUint("defaultJapaneseScript", 0);
+            pShared[31] = 0xA6;
 
             DebugLog.Write($"Loaded config from disk: hotkeyPreset={pShared[7]}, vKey=0x{vKey:X2}, mods=0x{mods:X4}, preedit={pShared[21]}, dict={pShared[22]}, backtrack={pShared[23]}");
         }
@@ -946,12 +952,19 @@ public static unsafe class SharedMemoryManager
 
     private static void EnsureShortcodeDefaultsInitialized()
     {
-        if (_pShared != null && _pShared[28] != 0xA5)
+        if (_pShared == null) return;
+        if (_pShared[28] != 0xA5)
         {
             _pShared[25] = 1;
             _pShared[26] = 1;
             _pShared[27] = 0;
             _pShared[28] = 0xA5;
+        }
+        if (_pShared[31] != 0xA6)
+        {
+            _pShared[29] = 1;
+            _pShared[30] = 0;
+            _pShared[31] = 0xA6;
         }
     }
 
@@ -1013,6 +1026,48 @@ public static unsafe class SharedMemoryManager
             if (_pShared != null)
             {
                 _pShared[27] = value;
+                SignalStateChanged();
+            }
+        }
+    }
+
+    /// <summary>Bật/tắt chế độ gõ tiếng Nhật bằng Romaji ":'" / ":''" (Phase 14). Mặc định: true.</summary>
+    public static bool EnableJapanese
+    {
+        get
+        {
+            EnsureInitialized();
+            EnsureShortcodeDefaultsInitialized();
+            return _pShared != null ? (_pShared[29] != 0) : true;
+        }
+        set
+        {
+            EnsureInitialized();
+            EnsureShortcodeDefaultsInitialized();
+            if (_pShared != null)
+            {
+                _pShared[29] = (byte)(value ? 1 : 0);
+                SignalStateChanged();
+            }
+        }
+    }
+
+    /// <summary>Chế độ chữ tiếng Nhật mặc định khi gõ ":'" (0 = KanjiHiragana, 1 = Katakana).</summary>
+    public static byte DefaultJapaneseScript
+    {
+        get
+        {
+            EnsureInitialized();
+            EnsureShortcodeDefaultsInitialized();
+            return _pShared != null ? _pShared[30] : (byte)0;
+        }
+        set
+        {
+            EnsureInitialized();
+            EnsureShortcodeDefaultsInitialized();
+            if (_pShared != null)
+            {
+                _pShared[30] = value;
                 SignalStateChanged();
             }
         }

@@ -48,6 +48,9 @@
     <Compile Include="PinyinSyllablesTests.fs" />
     <Compile Include="ZhDictionaryTests.fs" />
     <Compile Include="PinyinEngineTests.fs" />
+    <Compile Include="RomajiKanaTests.fs" />
+    <Compile Include="JaDictionaryTests.fs" />
+    <Compile Include="KanaEngineTests.fs" />
   </ItemGroup>
 
 </Project>

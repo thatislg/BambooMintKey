@@ -90,13 +90,16 @@ module SymbolEngine =
             }
         | SymbolModeState.ZhCollecting zhSession ->
             PinyinEngine.tryGetCandidatePage zhSession
+        | SymbolModeState.JaCollecting jaSession ->
+            KanaEngine.tryGetCandidatePage jaSession
         | _ -> None
 
-    /// Chuỗi composition gọn ("::mui" hoặc ":;xue'xi") dùng khi cửa sổ popup ứng viên đang hiển thị.
+    /// Chuỗi composition gọn ("::mui", ":;xue'xi", ":'にほんご") dùng khi cửa sổ popup ứng viên đang hiển thị.
     let getCompactCompositionText (state: WordState) : string =
         match state.SymbolState with
         | SymbolModeState.Collecting s when s.Candidates.Length > 0 -> "::" + s.RawQuery
         | SymbolModeState.ZhCollecting zh when zh.Candidates.Length > 0 -> PinyinEngine.getHeaderQuery zh
+        | SymbolModeState.JaCollecting ja when ja.Candidates.Length > 0 -> KanaEngine.getHeaderQuery ja
         | _ -> state.TransformedText
 
     /// Bắt đầu trạng thái chờ dấu ':' thứ hai hoặc ';' khi gặp ':' hợp lệ ở đầu từ.
@@ -113,6 +116,10 @@ module SymbolEngine =
         | SymbolModeState.ZhCollecting _ ->
             PinyinEngine.processKey state input config
 
+        | SymbolModeState.JaTriggerReady _
+        | SymbolModeState.JaCollecting _ ->
+            KanaEngine.processKey state input config
+
         | SymbolModeState.PendingColon ->
             match input with
             | KeyInput.WordBreak ':' when config.EnableSymbolShortcode ->
@@ -120,6 +127,9 @@ module SymbolEngine =
 
             | KeyInput.WordBreak ';' when config.EnableChinesePinyin ->
                 PinyinEngine.enterTriggerReady config
+
+            | KeyInput.WordBreak c when c = config.JapaneseTriggerChar && config.EnableJapanese ->
+                KanaEngine.enterTriggerReady config
 
             | KeyInput.Backspace ->
                 (emptyWithBoundary true, EngineAction.UpdateComposition "")

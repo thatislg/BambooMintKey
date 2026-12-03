@@ -56,10 +56,15 @@ public unsafe class SymbolCrashRegressionTests
         string[] files =
         [
             Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Engine", "SymbolEngine.fs"),
+            Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Engine", "CandidateNav.fs"),
             Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Dictionary", "SymbolDictionary.fs"),
+            Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Dictionary", "CjkDictStore.fs"),
             Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Dictionary", "PinyinSyllables.fs"),
             Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Dictionary", "ZhDictionary.fs"),
-            Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Engine", "PinyinEngine.fs")
+            Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Engine", "PinyinEngine.fs"),
+            Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Dictionary", "RomajiKana.fs"),
+            Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Dictionary", "JaDictionary.fs"),
+            Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Engine", "KanaEngine.fs")
         ];
 
         string[] forbidden = ["sprintf", "failwithf", "printfn", "kprintf"];
@@ -118,7 +123,9 @@ public unsafe class SymbolCrashRegressionTests
             new CandidatePage(["→", "←", "↑", "↓", "⇒", "⇔", "↔"], ToItems(["→", "←", "↑", "↓", "⇒", "⇔", "↔"]), CandidatePopupMode.Symbol, "::mui", 0, 0, 1, 7, "mui"),
             new CandidatePage(["①", "②", "③", "④", "⑤", "⑥", "⑦"], ToItems(["①", "②", "③", "④", "⑤", "⑥", "⑦"]), CandidatePopupMode.Symbol, "::tron", 3, 0, 3, 20, "tron"),
             new CandidatePage(["学习", "学", "学校"], [new CandidateItem("学习", "學習", "học tập; học"), new CandidateItem("学", "學", "học"), new CandidateItem("学校", "學校", "trường học")], CandidatePopupMode.ChineseSimplified, ":;xue'xi", 0, 0, 1, 3, "xuexi"),
-            new CandidatePage(["發", "髮"], [new CandidateItem("發", "发", "phát; gửi đi"), new CandidateItem("髮", "发", "tóc")], CandidatePopupMode.ChineseTraditional, ":;;fa", 1, 0, 1, 2, "fa")
+            new CandidatePage(["發", "髮"], [new CandidateItem("發", "发", "phát; gửi đi"), new CandidateItem("髮", "发", "tóc")], CandidatePopupMode.ChineseTraditional, ":;;fa", 1, 0, 1, 2, "fa"),
+            new CandidatePage(["日本語", "にほんご", "ニホンゴ"], [new CandidateItem("日本語", "にほんご", "nhật bản ngữ\u001Ftiếng Nhật"), new CandidateItem("にほんご", "", ""), new CandidateItem("ニホンゴ", "", "")], CandidatePopupMode.JapaneseHiragana, ":'にほんご", 0, 0, 1, 3, "nihongo"),
+            new CandidatePage(["コーヒー", "こーひー"], [new CandidateItem("コーヒー", "", "cà phê"), new CandidateItem("こーひー", "", "")], CandidatePopupMode.JapaneseKatakana, ":''こーひー", 0, 0, 1, 2, "ko-hi-")
         };
 
         for (int i = 0; i < 30; i++)
@@ -184,6 +191,22 @@ public unsafe class SymbolCrashRegressionTests
                 Assert.True(aZhCommit.IsCommit);
                 CompositionManager.HandleEngineAction(service, mock.ContextPtr, aZhCommit, stZhCommit.TransformedText);
                 Assert.Equal("学习", mock.LastSetText);
+
+                // Kiểm chứng luôn luồng tiếng Nhật Romaji ":'nihongo" + Space -> commit "日本語"
+                BridgeStateManager.ProcessWordBreak(':');
+                BridgeStateManager.ProcessWordBreak('\'');
+                foreach (char ch in "nihongo")
+                {
+                    var (stJa, aJa) = BridgeStateManager.ProcessKey(ch);
+                    Assert.True(aJa.IsUpdateComposition);
+                    CompositionManager.HandleEngineAction(service, mock.ContextPtr, aJa, stJa.TransformedText);
+                }
+                Assert.Equal(0, mock.GetActiveViewCallCount);
+
+                var (stJaCommit, aJaCommit) = BridgeStateManager.ProcessWordBreak(' ');
+                Assert.True(aJaCommit.IsCommit);
+                CompositionManager.HandleEngineAction(service, mock.ContextPtr, aJaCommit, stJaCommit.TransformedText);
+                Assert.Equal("日本語", mock.LastSetText);
             }
             finally
             {

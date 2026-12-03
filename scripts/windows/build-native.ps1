@@ -40,6 +40,19 @@ if ((-not (Test-Path $ZhBinPath)) -and (Test-Path $ZhTsvPath) -and (Test-Path $Z
     }
 }
 
+# Đảm bảo tệp từ điển nhị phân dicts\ja\ja-kana.bin đã được biên dịch từ ja-kana.tsv trước khi đóng gói
+$JaTsvPath = Join-Path $RootDir "dicts\ja\ja-kana.tsv"
+$JaBinPath = Join-Path $RootDir "dicts\ja\ja-kana.bin"
+$JaBuildScript = Join-Path $RootDir "scripts\tools\build_ja_dict.py"
+if ((-not (Test-Path $JaBinPath)) -and (Test-Path $JaTsvPath) -and (Test-Path $JaBuildScript)) {
+    Write-Host "[DICT] Đang biên dịch từ điển tiếng Nhật ja-kana.bin từ ja-kana.tsv..." -ForegroundColor Cyan
+    python $JaBuildScript --compile-only
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "[LỖI] Biên dịch ja-kana.bin thất bại!" -ForegroundColor Red
+        exit $LASTEXITCODE
+    }
+}
+
 function Invoke-PublishNativeForRuntime {
     param (
         [string]$TargetRuntime

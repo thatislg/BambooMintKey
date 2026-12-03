@@ -63,6 +63,7 @@
     <AppxAutoIncrementPackageRevision>False</AppxAutoIncrementPackageRevision>
     <GenerateTestArtifacts>True</GenerateTestArtifacts>
     <AppxBundlePlatforms>x64</AppxBundlePlatforms>
+    <AppxBundleAutoResourcePackageQualifiers>Scale|DXFeatureLevel</AppxBundleAutoResourcePackageQualifiers>
     <HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
     <GenerateTemporaryStoreCertificate>True</GenerateTemporaryStoreCertificate>
   </PropertyGroup>
@@ -110,12 +111,22 @@
       <Link>BambooMintKey32.dll</Link>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <!-- Đặt tên thư mục con là zh_dict / ja_dict (có dấu '_') để MakePri.exe của Windows SDK & Microsoft Store
+         KHÔNG hiểu nhầm "ja" là mã ngôn ngữ BCP-47 và tách nhầm ja-kana.bin sang gói phụ *_language-ja.msix -->
     <Content Include="..\dicts\zh\zh-pinyin.bin">
-      <Link>dicts\zh\zh-pinyin.bin</Link>
+      <Link>dicts\zh_dict\zh-pinyin.bin</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="..\dicts\zh\LICENSE.txt">
-      <Link>dicts\zh\LICENSE.txt</Link>
+      <Link>dicts\zh_dict\LICENSE.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\dicts\ja\ja-kana.bin">
+      <Link>dicts\ja_dict\ja-kana.bin</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\dicts\ja\LICENSE.txt">
+      <Link>dicts\ja_dict\LICENSE.txt</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <None Include="Package.StoreAssociation.xml" />

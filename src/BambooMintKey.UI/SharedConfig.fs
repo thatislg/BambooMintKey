@@ -21,6 +21,8 @@ type AppConfig = {
     mutable EnableSymbolShortcode: bool
     mutable EnableChinesePinyin: bool
     mutable DefaultChineseScript: byte // 0 = Simplified (Giản thể), 1 = Traditional (Phồn thể)
+    mutable EnableJapanese: bool
+    mutable DefaultJapaneseScript: byte // 0 = KanjiHiragana (あ), 1 = Katakana (ア)
     mutable InputMethod: byte          // 0 = Telex, 1 = VNI, 2 = Simple Telex
     mutable Charset: byte              // 0 = Unicode dựng sẵn, 1 = Unicode tổ hợp, 2 = TCVN3
     mutable ToggleHotkey: byte         // 0 = Ctrl+Shift, 1 = Alt+Z, 2 = Ctrl+Space, 3 = None, 4 = Custom
@@ -44,6 +46,8 @@ type AppConfig = {
         EnableSymbolShortcode = true
         EnableChinesePinyin = true
         DefaultChineseScript = 0uy
+        EnableJapanese = true
+        DefaultJapaneseScript = 0uy
         InputMethod = 0uy
         Charset = 0uy
         ToggleHotkey = 0uy
@@ -201,6 +205,9 @@ module ConfigStore =
                         cfg.EnableSymbolShortcode <- span[25] <> 0uy
                         cfg.EnableChinesePinyin <- span[26] <> 0uy
                         cfg.DefaultChineseScript <- span[27]
+                    if span.Length > 31 && span[31] = 0xA6uy then
+                        cfg.EnableJapanese <- span[29] <> 0uy
+                        cfg.DefaultJapaneseScript <- span[30]
                     cfg.InputMethod <- span[5]
                     cfg.Charset <- span[6]
                     cfg.ToggleHotkey <- 0uy
@@ -258,6 +265,10 @@ module ConfigStore =
                     elif has "enableChinesePinyin" "true" then cfg.EnableChinesePinyin <- true
                     if has "defaultChineseScript" "1" then cfg.DefaultChineseScript <- 1uy
                     elif has "defaultChineseScript" "0" then cfg.DefaultChineseScript <- 0uy
+                    if has "enableJapanese" "false" then cfg.EnableJapanese <- false
+                    elif has "enableJapanese" "true" then cfg.EnableJapanese <- true
+                    if has "defaultJapaneseScript" "1" then cfg.DefaultJapaneseScript <- 1uy
+                    elif has "defaultJapaneseScript" "0" then cfg.DefaultJapaneseScript <- 0uy
                     if has "inputMethod" "1" then cfg.InputMethod <- 1uy
                     elif has "inputMethod" "2" then cfg.InputMethod <- 2uy
                     if has "charset" "1" then cfg.Charset <- 1uy
@@ -310,7 +321,7 @@ module ConfigStore =
                 if String.IsNullOrWhiteSpace(macroEntries) then "  \"macros\": {}"
                 else sprintf "  \"macros\": {\n%s\n  }" macroEntries
 
-            let json = sprintf "{\n  \"version\": %d,\n  \"isVietnameseMode\": %b,\n  \"inputMethod\": %d,\n  \"charset\": %d,\n  \"toggleHotkey\": %d,\n  \"hotkeyVKey\": %u,\n  \"hotkeyModifiers\": %u,\n  \"toneStyle\": %d,\n  \"allowRepeatKeyUndo\": %b,\n  \"allowLeadingWAsU\": %b,\n  \"allowFreeTonePlacement\": %b,\n  \"enablePreedit\": %b,\n  \"enableVietnameseDictionary\": %b,\n  \"enableEnglishBacktracking\": %b,\n  \"enableSymbolShortcode\": %b,\n  \"enableChinesePinyin\": %b,\n  \"defaultChineseScript\": %d,\n  \"startWithWindows\": %b,\n  \"macroEnabled\": %b,\n%s\n}"
+            let json = sprintf "{\n  \"version\": %d,\n  \"isVietnameseMode\": %b,\n  \"inputMethod\": %d,\n  \"charset\": %d,\n  \"toggleHotkey\": %d,\n  \"hotkeyVKey\": %u,\n  \"hotkeyModifiers\": %u,\n  \"toneStyle\": %d,\n  \"allowRepeatKeyUndo\": %b,\n  \"allowLeadingWAsU\": %b,\n  \"allowFreeTonePlacement\": %b,\n  \"enablePreedit\": %b,\n  \"enableVietnameseDictionary\": %b,\n  \"enableEnglishBacktracking\": %b,\n  \"enableSymbolShortcode\": %b,\n  \"enableChinesePinyin\": %b,\n  \"defaultChineseScript\": %d,\n  \"enableJapanese\": %b,\n  \"defaultJapaneseScript\": %d,\n  \"startWithWindows\": %b,\n  \"macroEnabled\": %b,\n%s\n}"
                         cfg.Version
                         cfg.IsVietnameseMode
                         (int cfg.InputMethod)
@@ -328,6 +339,8 @@ module ConfigStore =
                         cfg.EnableSymbolShortcode
                         cfg.EnableChinesePinyin
                         (int cfg.DefaultChineseScript)
+                        cfg.EnableJapanese
+                        (int cfg.DefaultJapaneseScript)
                         cfg.StartWithWindows
                         cfg.MacroEnabled
                         macrosBlock
@@ -359,6 +372,10 @@ module ConfigStore =
                         span[26] <- if cfg.EnableChinesePinyin then 1uy else 0uy
                         span[27] <- cfg.DefaultChineseScript
                         span[28] <- 0xA5uy
+                    if span.Length > 31 then
+                        span[29] <- if cfg.EnableJapanese then 1uy else 0uy
+                        span[30] <- cfg.DefaultJapaneseScript
+                        span[31] <- 0xA6uy
                     span[5] <- cfg.InputMethod
                     span[6] <- cfg.Charset
                     span[7] <- 0uy

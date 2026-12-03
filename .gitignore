@@ -48,6 +48,7 @@ viwiki-latest-pages-articles.xml.bz2
 viwiki-latest-pages-articles.xml
 .cache/
 dicts/zh/zh-pinyin.bin
+dicts/ja/ja-kana.bin
 
 .fake
 .local/

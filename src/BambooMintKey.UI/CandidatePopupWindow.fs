@@ -16,7 +16,7 @@ open Avalonia.Media
 open Avalonia.Threading
 open FSharp.NativeInterop
 
-/// Một dòng ứng viên đọc từ SharedMemory v2 (tách bạch chữ chính, chữ đối ứng và nghĩa tiếng Việt).
+/// Một dòng ứng viên đọc từ SharedMemory v2 (tách bạch chữ chính, chữ đối ứng/cách đọc và nghĩa tiếng Việt).
 [<Struct>]
 type PopupRowItem = {
     PrimaryText: string
@@ -36,7 +36,8 @@ type CandidatePopupSnapshot = {
     PageIndex: int
     TotalPages: int
     TotalCount: int
-    /// 0 = Ký hiệu (::), 1 = Tiếng Trung Giản thể (:;), 2 = Tiếng Trung Phồn thể (:;;)
+    /// 0 = Ký hiệu (::), 1 = Trung Giản thể (:;), 2 = Trung Phồn thể (:;;),
+    /// 3 = Nhật Kanji+Hiragana (:'), 4 = Nhật Katakana (:'')
     PopupMode: int
     HeaderQuery: string
     Items: PopupRowItem array
@@ -109,33 +110,51 @@ module private CandidatePopupWin32 =
             with _ -> ()
 
 /// <summary>
-/// Cửa sổ Avalonia hiển thị danh sách ứng viên chiều dọc (tối đa 7 mục/trang) cho cả Ký hiệu (::)
-/// và Tiếng Trung Pinyin (:; / :;;), phân biệt màu sắc ngữ nghĩa giữa Giản thể, Phồn thể và Tiếng Việt.
+/// Cửa sổ Avalonia hiển thị danh sách ứng viên chiều dọc (tối đa 7 mục/trang) cho Ký hiệu (::),
+/// Tiếng Trung (:; / :;;) và Tiếng Nhật (:' / :''), phân biệt màu sắc ngữ nghĩa và phông chữ CJK riêng biệt.
 /// Chạy hoàn toàn trong tiến trình BambooMintKey.UI (out-of-process), không cướp focus.
-/// Thiết kế theo 013_03 và 014_01_Chinese_Pinyin_Engine_And_UI_Design.md.
+/// Thiết kế theo 013_03, 014_01 và 014_04.
 /// </summary>
 [<AllowNullLiteral>]
 type CandidatePopupWindow() as this =
     inherit Window()
 
-    // Bảng màu ngữ nghĩa riêng biệt cho Giản thể, Phồn thể, Tiếng Việt và Ký hiệu
+    // 1. Bảng màu Tiếng Trung Giản thể & Ký hiệu
     let simpPrimaryBrush = SolidColorBrush(Color.Parse("#0D5C3A"))     // Giản thể chính: Xanh ngọc rừng đậm
     let simpSecondaryBrush = SolidColorBrush(Color.Parse("#1B7A50"))   // Giản thể cột phụ: Xanh ngọc dịu
     let simpPillBgBrush = SolidColorBrush(Color.Parse("#E8F5EE"))      // Nền xanh mint nhạt
-    let simpAccentBrush = SolidColorBrush(Color.Parse("#1B8A5A"))      // Thanh nhấn dòng chọn Giản thể / Symbol
+    let simpAccentBrush = SolidColorBrush(Color.Parse("#1B8A5A"))      // Thanh nhấn dòng chọn
 
+    // 2. Bảng màu Tiếng Trung Phồn thể
     let tradPrimaryBrush = SolidColorBrush(Color.Parse("#9A4D0A"))     // Phồn thể chính: Nâu hổ phách đậm
     let tradSecondaryBrush = SolidColorBrush(Color.Parse("#B35E14"))   // Phồn thể cột phụ: Hổ phách ấm
-    let tradPillBgBrush = SolidColorBrush(Color.Parse("#FFF6E5"))      // Nền hổ phách nhạt
-    let tradSelBgBrush = SolidColorBrush(Color.Parse("#FFF8EC"))       // Nền dòng chọn khi ở chế độ Phồn thể
+    let tradPillBgBrush = SolidColorBrush(Color.Parse("#FFF6E5"))
+    let tradSelBgBrush = SolidColorBrush(Color.Parse("#FFF8EC"))
 
+    // 3. Bảng màu Tiếng Nhật (Kanji/Hiragana あ & Katakana ア)
+    let jpHiraPrimaryBrush = SolidColorBrush(Color.Parse("#2B3F8C"))   // Nhật あ chính: Chàm Indigo đậm
+    let jpHiraPillBgBrush = SolidColorBrush(Color.Parse("#EEF2FF"))
+    let jpHiraSelBgBrush = SolidColorBrush(Color.Parse("#F0F4FF"))
+    let jpHiraAccentBrush = SolidColorBrush(Color.Parse("#3B5BDB"))
+
+    let jpKataPrimaryBrush = SolidColorBrush(Color.Parse("#6B2E7E"))   // Nhật ア chính: Tím mận đậm
+    let jpKataPillBgBrush = SolidColorBrush(Color.Parse("#F8EFFB"))
+    let jpKataSelBgBrush = SolidColorBrush(Color.Parse("#FAF2FC"))
+    let jpKataAccentBrush = SolidColorBrush(Color.Parse("#862E9C"))
+
+    let jpReadingBrush = SolidColorBrush(Color.Parse("#6B7280"))       // Cách đọc Kana: Xám trung tính
+    let hvBadgeBgBrush = SolidColorBrush(Color.Parse("#F1F5F9"))       // Nền nhãn HV
+    let hvTextBrush = SolidColorBrush(Color.Parse("#7A8699"))          // Âm Hán Việt: Xám xanh nhạt (tránh nhầm với nghĩa)
+
+    // 4. Bảng màu chung cho Tiếng Việt & Ký hiệu
     let viGlossBrush = SolidColorBrush(Color.Parse("#4B5E78"))         // Nghĩa tiếng Việt: Xanh đá phiến
     let symbolTextBrush = SolidColorBrush(Color.Parse("#1F2328"))      // Ký hiệu Phase 13: Đen mực chuẩn
     let mutedIdxBrush = SolidColorBrush(Color.Parse("#656D76"))
 
-    // Tách riêng font theo từng hệ chữ để hiển thị nét Hán tự và dấu Quốc ngữ chuẩn xác nhất
+    // Tách riêng phông chữ Trung (SC/TC), Nhật (JP) và Việt để không bao giờ sai nét chữ Han Unification
     let simpFont = FontFamily("Microsoft YaHei UI, Noto Sans CJK SC, sans-serif")
     let tradFont = FontFamily("Microsoft JhengHei UI, Noto Sans CJK TC, sans-serif")
+    let jpFont = FontFamily("Yu Gothic UI, Meiryo UI, MS Gothic, Noto Sans CJK JP, sans-serif")
     let viFont = FontFamily("Inter, Segoe UI, sans-serif")
 
     let headerQueryText = TextBlock(
@@ -199,7 +218,6 @@ type CandidatePopupWindow() as this =
         this.TransparencyLevelHint <- [ WindowTransparencyLevel.Transparent ]
         this.SizeToContent <- SizeToContent.WidthAndHeight
 
-        // Header: [Query Pill] [Spacer] [简/繁 Badge] [Count]
         let headerGrid = Grid(Margin = Thickness(2.0, 0.0, 2.0, 4.0))
         headerGrid.ColumnDefinitions.Add(ColumnDefinition(GridLength.Star))
         headerGrid.ColumnDefinitions.Add(ColumnDefinition(GridLength.Auto))
@@ -211,13 +229,11 @@ type CandidatePopupWindow() as this =
         headerGrid.Children.Add(scriptBadgePill)
         headerGrid.Children.Add(headerCountText)
 
-        // Divider
         let divider = Border(
             Height = 1.0,
             Background = SolidColorBrush(Color.Parse("#EAECEF")),
             Margin = Thickness(2.0, 4.0, 2.0, 4.0))
 
-        // Footer
         let footerGrid = Grid(Margin = Thickness(4.0, 0.0, 4.0, 0.0))
         footerGrid.ColumnDefinitions.Add(ColumnDefinition(GridLength.Star))
         footerGrid.ColumnDefinitions.Add(ColumnDefinition(GridLength.Auto))
@@ -250,12 +266,24 @@ type CandidatePopupWindow() as this =
             | null -> ()
             | handle -> CandidatePopupWin32.applyNoActivateStyle handle.Handle)
 
-    let buildRow (popupMode: int) (indexInPage: int) (item: PopupRowItem) (isSelected: bool) : Control =
-        let isTradMode = (popupMode = 2)
-        let isZhMode = (popupMode = 1 || popupMode = 2)
+    let splitJapaneseGlossPayload (payload: string) : string * string =
+        if String.IsNullOrEmpty payload then "", ""
+        else
+            let sepIdx = payload.IndexOf('\u001F')
+            if sepIdx < 0 then "", payload
+            else
+                payload.Substring(0, sepIdx), payload.Substring(sepIdx + 1)
 
-        let rowAccent = if isTradMode then tradSecondaryBrush else simpAccentBrush
-        let rowSelBg = if isTradMode then tradSelBgBrush else simpPillBgBrush
+    let buildRow (popupMode: int) (indexInPage: int) (item: PopupRowItem) (isSelected: bool) : Control =
+        let isCjkMode = (popupMode >= 1 && popupMode <= 4)
+        let isJaMode = (popupMode = 3 || popupMode = 4)
+
+        let rowAccent, rowSelBg =
+            match popupMode with
+            | 2 -> tradSecondaryBrush, tradSelBgBrush
+            | 3 -> jpHiraAccentBrush, jpHiraSelBgBrush
+            | 4 -> jpKataAccentBrush, jpKataSelBgBrush
+            | _ -> simpAccentBrush, simpPillBgBrush
 
         let rowGrid = Grid()
         rowGrid.ColumnDefinitions.Add(ColumnDefinition(GridLength(6.0)))
@@ -285,41 +313,44 @@ type CandidatePopupWindow() as this =
         Grid.SetColumn(idxText, 1)
         rowGrid.Children.Add(idxText)
 
-        // Cột chữ chính: màu theo hệ chữ (Giản thể = Xanh ngọc đậm, Phồn thể = Nâu hổ phách đậm, Symbol = Đen mực)
         let primaryForeground =
             match popupMode with
             | 1 -> simpPrimaryBrush :> IBrush
             | 2 -> tradPrimaryBrush :> IBrush
+            | 3 -> jpHiraPrimaryBrush :> IBrush
+            | 4 -> jpKataPrimaryBrush :> IBrush
             | _ -> symbolTextBrush :> IBrush
 
         let primaryFont =
             match popupMode with
             | 1 -> simpFont
             | 2 -> tradFont
+            | 3 | 4 -> jpFont
             | _ -> viFont
 
         let symText = TextBlock(
             Text = item.PrimaryText,
-            FontSize = (if isZhMode then 16.5 else 16.0),
-            FontWeight = (if isZhMode then FontWeight.Medium else FontWeight.Normal),
+            FontSize = (if isCjkMode then 16.5 else 16.0),
+            FontWeight = (if isCjkMode then FontWeight.Medium else FontWeight.Normal),
             FontFamily = primaryFont,
             Foreground = primaryForeground,
-            MinWidth = (if isZhMode then 38.0 else 0.0),
+            MinWidth = (if isCjkMode then 38.0 else 0.0),
             VerticalAlignment = VerticalAlignment.Center)
         Grid.SetColumn(symText, 2)
         rowGrid.Children.Add(symText)
 
-        // Cột chữ Hán đối ứng: màu của hệ chữ đối diện (Phồn thể ấm khi gõ Giản; Giản thể xanh dịu khi gõ Phồn)
+        // Cột 3: Chữ đối ứng (tiếng Trung) hoặc Cách đọc Kana (tiếng Nhật)
         if not (String.IsNullOrEmpty item.CounterpartText) then
-            let counterForeground =
-                if popupMode = 1 then tradSecondaryBrush :> IBrush
-                else simpSecondaryBrush :> IBrush
-            let counterFont =
-                if popupMode = 1 then tradFont else simpFont
+            let counterForeground, counterFont, counterSize =
+                match popupMode with
+                | 1 -> tradSecondaryBrush :> IBrush, tradFont, 13.5
+                | 2 -> simpSecondaryBrush :> IBrush, simpFont, 13.5
+                | 3 | 4 -> jpReadingBrush :> IBrush, jpFont, 12.5
+                | _ -> mutedIdxBrush :> IBrush, viFont, 12.5
 
             let counterBlock = TextBlock(
                 Text = item.CounterpartText,
-                FontSize = 13.5,
+                FontSize = counterSize,
                 FontFamily = counterFont,
                 Foreground = counterForeground,
                 Margin = Thickness(10.0, 0.0, 0.0, 0.0),
@@ -327,19 +358,56 @@ type CandidatePopupWindow() as this =
             Grid.SetColumn(counterBlock, 3)
             rowGrid.Children.Add(counterBlock)
 
-        // Cột nghĩa tiếng Việt: màu Xanh đá phiến tách biệt + font Quốc ngữ riêng
+        // Cột 4: Giải nghĩa tiếng Việt (với tiếng Nhật tách riêng nhãn HV nhạt màu + nghĩa tiếng Việt)
         if not (String.IsNullOrEmpty item.VietnameseGloss) then
-            let glossBlock = TextBlock(
-                Text = item.VietnameseGloss,
-                FontSize = 12.5,
-                FontFamily = viFont,
-                Foreground = viGlossBrush,
-                MaxWidth = 220.0,
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                Margin = Thickness(12.0, 0.0, 0.0, 0.0),
-                VerticalAlignment = VerticalAlignment.Center)
-            Grid.SetColumn(glossBlock, 4)
-            rowGrid.Children.Add(glossBlock)
+            if isJaMode then
+                let hvPart, glossPart = splitJapaneseGlossPayload item.VietnameseGloss
+                let explainStack = StackPanel(
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 6.0,
+                    Margin = Thickness(12.0, 0.0, 0.0, 0.0),
+                    VerticalAlignment = VerticalAlignment.Center)
+
+                if not (String.IsNullOrEmpty hvPart) then
+                    let hvLabel = TextBlock(
+                        Text = "HV " + hvPart,
+                        FontSize = 11.5,
+                        FontFamily = viFont,
+                        Foreground = hvTextBrush,
+                        VerticalAlignment = VerticalAlignment.Center)
+                    let hvPill = Border(
+                        Background = hvBadgeBgBrush,
+                        CornerRadius = CornerRadius(3.0),
+                        Padding = Thickness(4.0, 1.0),
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Child = hvLabel)
+                    explainStack.Children.Add(hvPill)
+
+                if not (String.IsNullOrEmpty glossPart) then
+                    let glossBlock = TextBlock(
+                        Text = glossPart,
+                        FontSize = 12.5,
+                        FontFamily = viFont,
+                        Foreground = viGlossBrush,
+                        MaxWidth = 210.0,
+                        TextTrimming = TextTrimming.CharacterEllipsis,
+                        VerticalAlignment = VerticalAlignment.Center)
+                    explainStack.Children.Add(glossBlock)
+
+                Grid.SetColumn(explainStack, 4)
+                rowGrid.Children.Add(explainStack)
+            else
+                let glossBlock = TextBlock(
+                    Text = item.VietnameseGloss,
+                    FontSize = 12.5,
+                    FontFamily = viFont,
+                    Foreground = viGlossBrush,
+                    MaxWidth = 220.0,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    Margin = Thickness(12.0, 0.0, 0.0, 0.0),
+                    VerticalAlignment = VerticalAlignment.Center)
+                Grid.SetColumn(glossBlock, 4)
+                rowGrid.Children.Add(glossBlock)
 
         Border(
             CornerRadius = CornerRadius(6.0),
@@ -349,7 +417,11 @@ type CandidatePopupWindow() as this =
 
     let positionNearAnchor (snap: CandidatePopupSnapshot) =
         let scaling = if this.RenderScaling > 0.0 then this.RenderScaling else 1.0
-        let baseDipWidth = if snap.PopupMode = 0 then 230.0 else 356.0
+        let baseDipWidth =
+            match snap.PopupMode with
+            | 0 -> 230.0
+            | 3 | 4 -> 396.0
+            | _ -> 356.0
         let estWidth = int (Math.Round(baseDipWidth * scaling))
         let estHeight = int (Math.Round((84.0 + float snap.Items.Length * 32.0) * scaling))
         let gap = int (Math.Round(6.0 * scaling))
@@ -386,6 +458,7 @@ type CandidatePopupWindow() as this =
             match snap.PopupMode with
             | 1 ->
                 queryPill.Background <- simpPillBgBrush
+                headerQueryText.FontFamily <- viFont
                 headerQueryText.Foreground <- simpPrimaryBrush
                 scriptBadgePill.IsVisible <- true
                 scriptBadgePill.Background <- simpPillBgBrush
@@ -395,6 +468,7 @@ type CandidatePopupWindow() as this =
                 footerPageText.Foreground <- simpAccentBrush
             | 2 ->
                 queryPill.Background <- tradPillBgBrush
+                headerQueryText.FontFamily <- viFont
                 headerQueryText.Foreground <- tradPrimaryBrush
                 scriptBadgePill.IsVisible <- true
                 scriptBadgePill.Background <- tradPillBgBrush
@@ -402,8 +476,29 @@ type CandidatePopupWindow() as this =
                 scriptBadgeText.FontFamily <- tradFont
                 scriptBadgeText.Foreground <- tradPrimaryBrush
                 footerPageText.Foreground <- tradSecondaryBrush
+            | 3 ->
+                queryPill.Background <- jpHiraPillBgBrush
+                headerQueryText.FontFamily <- jpFont
+                headerQueryText.Foreground <- jpHiraPrimaryBrush
+                scriptBadgePill.IsVisible <- true
+                scriptBadgePill.Background <- jpHiraPillBgBrush
+                scriptBadgeText.Text <- "あ"
+                scriptBadgeText.FontFamily <- jpFont
+                scriptBadgeText.Foreground <- jpHiraPrimaryBrush
+                footerPageText.Foreground <- jpHiraAccentBrush
+            | 4 ->
+                queryPill.Background <- jpKataPillBgBrush
+                headerQueryText.FontFamily <- jpFont
+                headerQueryText.Foreground <- jpKataPrimaryBrush
+                scriptBadgePill.IsVisible <- true
+                scriptBadgePill.Background <- jpKataPillBgBrush
+                scriptBadgeText.Text <- "ア"
+                scriptBadgeText.FontFamily <- jpFont
+                scriptBadgeText.Foreground <- jpKataPrimaryBrush
+                footerPageText.Foreground <- jpKataAccentBrush
             | _ ->
                 queryPill.Background <- simpPillBgBrush
+                headerQueryText.FontFamily <- viFont
                 headerQueryText.Foreground <- simpAccentBrush
                 scriptBadgePill.IsVisible <- false
                 footerPageText.Foreground <- simpAccentBrush
@@ -413,7 +508,7 @@ type CandidatePopupWindow() as this =
                 itemsPanel.Children.Add(buildRow snap.PopupMode i snap.Items.[i] (i = snap.SelectedInPage))
 
             footerHintText.Text <-
-                if snap.PopupMode = 1 || snap.PopupMode = 2 then
+                if snap.PopupMode >= 1 && snap.PopupMode <= 4 then
                     if snap.TotalPages > 1 then "↑↓/Tab · 1-7 · ←→ · ;"
                     else "↑↓/Tab · 1-7 · ;"
                 else

@@ -1,0 +1,577 @@
+# BambooMintKey Core Japanese-Vietnamese Vocabulary (MIT / CC0)
+# Curated everyday N5-N3 words, pure-kana expressions, common Katakana loanwords,
+# major Japanese/Vietnamese place names, and Sino-Japanese false friends.
+# Columns: reading_hiragana<TAB>surface<TAB>gloss_vi
+ありがとう	ありがとう	cảm ơn
+ありがとう	有難う	cảm ơn
+ありがとうございます	ありがとうございます	xin chân thành cảm ơn
+すみません	すみません	xin lỗi; cảm ơn (khi nhờ vả)
+ごめんなさい	ごめんなさい	xin lỗi
+おはよう	おはよう	chào buổi sáng
+おはようございます	おはようございます	chào buổi sáng (lịch sự)
+こんにちは	こんにちは	xin chào (ban ngày)
+こんばんは	こんばんは	chào buổi tối
+さようなら	さようなら	tạm biệt
+おやすみ	おやすみ	chúc ngủ ngon
+おやすみなさい	おやすみなさい	chúc ngủ ngon (lịch sự)
+おねがいします	お願いします	xin vui lòng; nhờ bạn
+おねがい	お願い	lời thỉnh cầu; làm ơn
+よろしく	よろしく	rất mong được giúp đỡ
+よろしくおねがいします	よろしくお願いします	rất mong được giúp đỡ
+いただきます	いただきます	xin phép dùng bữa
+ごちそうさま	ごちそうさま	cảm ơn vì bữa ăn ngon
+ごちそうさまでした	ごちそうさまでした	cảm ơn vì bữa ăn ngon
+おつかれさま	お疲れ様	bạn vất vả rồi
+おつかれさまでした	お疲れ様でした	cảm ơn bạn đã vất vả
+おめでとう	おめでとう	chúc mừng
+はい	はい	vâng; dạ
+いいえ	いいえ	không; đâu có
+ええ	ええ	vâng; ừ
+うん	うん	ừ; vâng
+ううん	ううん	không đâu
+わたし	私	tôi; mình
+ぼく	僕	tôi; tớ (nam)
+おれ	俺	tôi; tao (thân mật)
+あなた	あなた	bạn; anh; chị
+かれ	彼	anh ấy; bạn trai
+かのじょ	彼女	cô ấy; bạn gái
+みんな	みんな	mọi người; tất cả
+みなさん	皆さん	mọi người; quý vị
+だれ	誰	ai
+なに	何	cái gì
+なん	何	cái gì; mấy
+どこ	どこ	ở đâu
+いつ	いつ	khi nào; bao giờ
+なぜ	なぜ	tại sao
+どうして	どうして	tại sao; bằng cách nào
+どう	どう	như thế nào; sao
+どれ	どれ	cái nào
+どの	どの	nào (trước danh từ)
+これ	これ	cái này
+それ	それ	cái đó
+あれ	あれ	cái kia
+この	この	này
+その	その	đó
+あの	あの	kia; à ờ...
+ここ	ここ	ở đây; chỗ này
+そこ	そこ	ở đó; chỗ đó
+あそこ	あそこ	ở đằng kia
+こちら	こちら	phía này; đằng này; vị này
+そちら	そちら	phía đó; bên bạn
+あちら	あちら	phía kia
+どちら	どちら	phía nào; ở đâu (lịch sự)
+いつも	いつも	luôn luôn; lúc nào cũng
+ときどき	時々	thỉnh thoảng; đôi khi
+よく	よく	thường xuyên; tốt; kỹ
+あまり	あまり	không ... lắm
+ぜんぜん	全然	hoàn toàn không; cực kỳ
+とても	とても	rất; lắm
+すごく	すごく	cực kỳ; rất
+ちょっと	ちょっと	một chút; hơi
+すこし	少し	một ít; một chút
+たくさん	たくさん	nhiều
+たくさん	沢山	nhiều
+もっと	もっと	hơn nữa; thêm nữa
+もう	もう	đã ... rồi; thêm nữa
+まだ	まだ	vẫn còn; chưa
+すぐ	すぐ	ngay lập tức
+ゆっくり	ゆっくり	thong thả; từ từ; chậm rãi
+いっしょ	一緒	cùng nhau
+いっしょに	一緒に	cùng nhau
+たぶん	たぶん	có lẽ; chắc là
+たぶん	多分	có lẽ; chắc là
+きっと	きっと	nhất định; chắc chắn
+ぜったい	絶対	tuyệt đối; nhất định
+ほんとう	本当	thật sự; đúng vậy
+ほんとうに	本当に	thực sự; quả thực
+もちろん	もちろん	tất nhiên; dĩ nhiên
+やっぱり	やっぱり	quả nhiên; rốt cuộc vẫn
+やはり	やはり	quả nhiên; vẫn là
+どうぞ	どうぞ	xin mời
+どうも	どうも	cảm ơn; xin chào; có vẻ
+しかし	しかし	tuy nhiên; nhưng
+でも	でも	nhưng mà; ngay cả
+そして	そして	và; rồi thì
+それから	それから	sau đó; ngoài ra
+だから	だから	vì vậy; cho nên
+けれど	けれど	tuy nhiên; nhưng
+けれども	けれども	tuy nhiên; nhưng mà
+では	では	thế thì; vậy thì
+じゃあ	じゃあ	vậy nhé; thế thì
+もし	もし	nếu; giả sử
+もしもし	もしもし	a-lô (nghe điện thoại)
+べんきょう	勉強	học; học tập
+てがみ	手紙	bức thư; thư từ
+だいじょうぶ	大丈夫	không sao; ổn; yên tâm
+むすめ	娘	con gái; thiếu nữ
+むすこ	息子	con trai
+しんぶん	新聞	báo chí; tờ báo
+きしゃ	汽車	tàu hỏa (đầu máy hơi nước)
+でんしゃ	電車	tàu điện
+せんせい	先生	thầy cô; bác sĩ; tiên sinh
+ゆ	湯	nước nóng
+おゆ	お湯	nước nóng
+みず	水	nước; nước lạnh
+おちゃ	お茶	trà; chè
+ごはん	ご飯	cơm; bữa ăn
+あさごはん	朝ご飯	bữa sáng
+ひるごはん	昼ご飯	bữa trưa
+ばんごはん	晩ご飯	bữa tối
+じゃま	邪魔	làm phiền; cản trở
+まじめ	真面目	nghiêm túc; chăm chỉ
+じょうず	上手	giỏi; khéo léo
+へた	下手	kém; vụng về
+たいせつ	大切	quan trọng; trân trọng
+たいへん	大変	vất vả; nghiêm trọng; rất
+げんき	元気	khỏe mạnh; năng động
+てんき	天気	thời tiết
+にんき	人気	được yêu thích; nổi tiếng
+きもち	気持ち	cảm giác; tâm trạng
+きぶん	気分	tâm trạng; cảm giác trong người
+るす	留守	vắng nhà
+けが	怪我	vết thương; bị thương
+がまん	我慢	kiên nhẫn; chịu đựng
+やくそく	約束	lời hứa; cuộc hẹn
+しんぱい	心配	lo lắng; quan tâm
+あんしん	安心	yên tâm; an tâm
+ざんねん	残念	đáng tiếc
+むり	無理	quá sức; vô lý; không thể
+むだ	無駄	lãng phí; vô ích
+べんり	便利	tiện lợi
+ふべん	不便	bất tiện
+かんたん	簡単	đơn giản; dễ dàng
+ふくざつ	複雑	phức tạp
+きれい	綺麗	đẹp; sạch sẽ
+きれい	きれい	đẹp; sạch sẽ
+しずか	静か	yên tĩnh
+にぎやか	賑やか	nhộn nhịp; náo nhiệt
+ゆうめい	有名	nổi tiếng
+しんせつ	親切	tốt bụng; thân thiện
+ひま	暇	rảnh rỗi
+すき	好き	thích; yêu thích
+きらい	嫌い	ghét; không thích
+だいすき	大好き	rất thích; yêu lắm
+ほしい	欲しい	muốn có
+たべる	食べる	ăn
+のむ	飲む	uống
+いく	行く	đi
+くる	来る	đến
+かえる	帰る	về; trở về
+みる	見る	nhìn; xem
+きく	聞く	nghe; hỏi
+はなす	話す	nói chuyện; kể
+いう	言う	nói
+よむ	読む	đọc
+かく	書く	viết; vẽ
+かう	買う	mua
+うる	売る	bán
+つくる	作る	làm; chế tạo; nấu
+つかう	使う	sử dụng; dùng
+はたらく	働く	làm việc; lao động
+やすむ	休む	nghỉ ngơi; xin nghỉ
+ねる	寝る	ngủ; nằm xuống
+おきる	起きる	thức dậy; xảy ra
+ある	ある	có (đồ vật, sự việc)
+いる	いる	có; ở (người, động vật)
+する	する	làm; thực hiện
+なる	なる	trở thành; trở nên
+わかる	分かる	hiểu; nắm được
+しる	知る	biết
+おもう	思う	nghĩ; cho rằng
+かんがえる	考える	suy nghĩ; cân nhắc
+おしえる	教える	dạy; chỉ bảo; cho biết
+ならう	習う	học (từ thầy/người khác)
+おぼえる	覚える	nhớ; ghi nhớ
+わすれる	忘れる	quên
+まつ	待つ	đợi; chờ
+あう	会う	gặp gỡ
+あそぶ	遊ぶ	chơi; đi chơi
+およぐ	泳ぐ	bơi
+はしる	走る	chạy
+あるく	歩く	đi bộ
+のる	乗る	lên xe; đi (tàu, xe)
+おりる	降りる	xuống (tàu, xe)
+はいる	入る	vào; bước vào
+でる	出る	ra; rời khỏi; xuất hiện
+あける	開ける	mở ra
+しめる	閉める	đóng lại
+つける	つける	bật (đèn/điện); gắn vào
+けす	消す	tắt; xóa
+かす	貸す	cho mượn; cho vay
+かりる	借りる	mượn; vay
+あげる	あげる	tặng; cho
+もらう	もらう	nhận được
+くれる	くれる	cho (mình)
+おく	置く	đặt; để
+もつ	持つ	cầm; mang; sở hữu
+とる	取る	lấy; cầm
+とる	撮る	chụp (ảnh); quay (phim)
+てつだう	手伝う	giúp đỡ; phụ giúp
+はじめる	始める	bắt đầu
+おわる	終わる	kết thúc; xong
+つづける	続ける	tiếp tục
+やめる	やめる	dừng lại; từ bỏ; nghỉ việc
+かえる	変える	thay đổi; đổi
+きめる	決める	quyết định
+しらべる	調べる	tra cứu; tìm hiểu; kiểm tra
+えらぶ	選ぶ	chọn; lựa chọn
+さがす	探す	tìm kiếm
+みつける	見つける	tìm thấy; phát hiện
+なおす	直す	sửa chữa; chỉnh lại
+おくる	送る	gửi; tiễn
+とどく	届く	được gửi đến; tới nơi
+たかい	高い	cao; đắt
+やすい	安い	rẻ
+おおきい	大きい	to; lớn
+ちいさい	小さい	nhỏ; bé
+あたらしい	新しい	mới
+ふるい	古い	cũ; cổ
+いい	いい	tốt; hay; được
+よい	良い	tốt; đẹp
+わるい	悪い	xấu; dở; có lỗi
+ながい	長い	dài
+みじかい	短い	ngắn
+はやい	早い	sớm
+はやい	速い	nhanh
+おそい	遅い	muộn; chậm
+おおい	多い	nhiều
+すくない	少ない	ít
+ちかい	近い	gần
+とおい	遠い	xa
+あつい	暑い	nóng (thời tiết)
+あつい	熱い	nóng (nhiệt độ vật); nhiệt huyết
+さむい	寒い	lạnh (thời tiết)
+つめたい	冷たい	lạnh; mát lạnh (khi chạm/uống)
+あたたかい	暖かい	ấm áp (thời tiết)
+すずしい	涼しい	mát mẻ
+むずかしい	難しい	khó
+やさしい	優しい	dịu dàng; hiền lành; tử tế
+やさしい	易しい	dễ; dễ hiểu
+おもしろい	面白い	thú vị; hay; buồn cười
+つまらない	つまらない	nhàm chán; tẻ nhạt
+たのしい	楽しい	vui vẻ
+うれしい	嬉しい	vui mừng; hạnh phúc
+かなしい	悲しい	buồn
+さびしい	寂しい	cô đơn; buồn vắng
+こわい	怖い	đáng sợ; sợ
+いたい	痛い	đau
+いそがしい	忙しい	bận rộn
+あかるい	明るい	sáng sủa; tươi vui
+くらい	暗い	tối; u ám
+おもい	重い	nặng
+かるい	軽い	nhẹ
+ひろい	広い	rộng; rộng rãi
+せまい	狭い	chật; hẹp
+つよい	強い	mạnh; khỏe
+よわい	弱い	yếu; kém
+わかい	若い	trẻ
+あまい	甘い	ngọt; chiều chuộng
+からい	辛い	cay
+つらい	辛い	cay đắng; vất vả; khổ sở
+にがい	苦い	đắng
+すっぱい	酸っぱい	chua
+しょっぱい	しょっぱい	mặn
+おいしい	美味しい	ngon
+おいしい	おいしい	ngon
+まずい	まずい	dở; không ngon; gay go
+かわいい	可愛い	dễ thương; đáng yêu
+かわいい	かわいい	dễ thương; đáng yêu
+かっこいい	かっこいい	ngầu; đẹp trai; phong độ
+すごい	凄い	tuyệt vời; ghê gớm
+すごい	すごい	tuyệt vời; ghê gớm
+やばい	やばい	nguy to; đỉnh quá (khẩu ngữ)
+あぶない	危ない	nguy hiểm
+ねむい	眠い	buồn ngủ
+ほそい	細い	thon; mảnh; hẹp
+ふとい	太い	to; béo; dày
+うすい	薄い	mỏng; nhạt
+あつい	厚い	dày
+しろい	白い	trắng
+くろい	黒い	đen
+あかい	赤い	đỏ
+あおい	青い	xanh da trời; xanh lục
+きいろい	黄色い	màu vàng
+にほん	日本	Nhật Bản
+にっぽん	日本	Nhật Bản
+にほんご	日本語	tiếng Nhật
+にほんじん	日本人	người Nhật
+べとなむ	ベトナム	Việt Nam
+べとなむご	ベトナム語	tiếng Việt
+べとなむじん	ベトナム人	người Việt Nam
+はのい	ハノイ	Hà Nội
+ほーちみん	ホーチミン	TP. Hồ Chí Minh
+だなん	ダナン	Đà Nẵng
+とうきょう	東京	Tokyo
+おおさか	大阪	Osaka
+きょうと	京都	Kyoto
+しんじゅく	新宿	Shinjuku (ga/quận tại Tokyo)
+しぶや	渋谷	Shibuya (Tokyo)
+あきはばら	秋葉原	Akihabara (Tokyo)
+いけぶくろ	池袋	Ikebukuro (Tokyo)
+しんかんせん	新幹線	tàu cao tốc Shinkansen
+ほっかいどう	北海道	Hokkaido
+おきなわ	沖縄	Okinawa
+なごや	名古屋	Nagoya
+ふくおか	福岡	Fukuoka
+よこはま	横浜	Yokohama
+こうべ	神戸	Kobe
+なら	奈良	Nara
+ふじさん	富士山	núi Phú Sĩ
+えいご	英語	tiếng Anh
+ちゅうごく	中国	Trung Quốc
+ちゅうごくご	中国語	tiếng Trung
+かんこく	韓国	Hàn Quốc
+かんこくご	韓国語	tiếng Hàn
+きょう	今日	hôm nay
+あした	明日	ngày mai
+あす	明日	ngày mai
+きのう	昨日	hôm qua
+おととい	一昨日	hôm kia
+あさって	明後日	ngày kia
+いま	今	bây giờ; hiện tại
+あさ	朝	buổi sáng
+ひる	昼	buổi trưa; ban ngày
+よる	夜	buổi tối; ban đêm
+ばん	晩	buổi tối
+まいにち	毎日	mỗi ngày; hằng ngày
+まいあさ	毎朝	mỗi sáng
+まいばん	毎晩	mỗi tối
+まいしゅう	毎週	mỗi tuần
+まいつき	毎月	mỗi tháng
+まいとし	毎年	mỗi năm
+こんしゅう	今週	tuần này
+らいしゅう	来週	tuần sau
+せんしゅう	先週	tuần trước
+こんげつ	今月	tháng này
+らいげつ	来月	tháng sau
+せんげつ	先月	tháng trước
+ことし	今年	năm nay
+らいねん	来年	năm sau
+きょねん	去年	năm ngoái
+じかん	時間	thời gian; tiếng đồng hồ
+しごと	仕事	công việc
+かいしゃ	会社	công ty
+かいしゃいん	会社員	nhân viên công ty
+しゃちょう	社長	giám đốc
+ぶちょう	部長	trưởng phòng
+かちょう	課長	tổ trưởng; trưởng bộ phận
+どうりょう	同僚	đồng nghiệp
+せんぱい	先輩	tiền bối; đàn anh/chị
+こうはい	後輩	hậu bối; đàn em
+かいぎ	会議	cuộc họp; hội nghị
+しりょう	資料	tài liệu
+ざんぎょう	残業	làm thêm giờ; tăng ca
+しゅっちょう	出張	công tác
+れんらく	連絡	liên lạc
+かくにん	確認	xác nhận; kiểm tra
+そうだん	相談	thảo luận; trao đổi; tư vấn
+ほうこく	報告	báo cáo
+じゅんび	準備	chuẩn bị
+よてい	予定	dự định; lịch trình
+よやく	予約	đặt trước; hẹn trước
+けいやく	契約	hợp đồng
+きゅうりょう	給料	tiền lương
+やすみ	休み	ngày nghỉ; giờ giải lao
+がっこう	学校	trường học
+だいがく	大学	đại học
+がくせい	学生	học sinh; sinh viên
+りゅうがくせい	留学生	du học sinh
+じゅぎょう	授業	giờ học; tiết học
+しゅくだい	宿題	bài tập về nhà
+しけん	試験	kỳ thi; bài kiểm tra
+しつもん	質問	câu hỏi; thắc mắc
+こたえ	答え	câu trả lời; đáp án
+ことば	言葉	từ ngữ; lời nói; ngôn ngữ
+いみ	意味	ý nghĩa
+れい	例	ví dụ
+かぞく	家族	gia đình
+りょうしん	両親	bố mẹ
+ちち	父	bố (của mình)
+おとうさん	お父さん	bố
+はは	母	mẹ (của mình)
+おかあさん	お母さん	mẹ
+あに	兄	anh trai (của mình)
+おにいさん	お兄さん	anh trai
+あね	姉	chị gái (của mình)
+おねえさん	お姉さん	chị gái
+おとうと	弟	em trai
+いもうと	妹	em gái
+おっと	夫	chồng (của mình)
+しゅじん	主人	chồng; chủ nhà
+つま	妻	vợ (của mình)
+おくさん	奥さん	vợ (người khác)
+こども	子供	trẻ em; con cái
+ともだち	友達	bạn bè
+ひと	人	người
+おとこ	男	đàn ông; nam giới
+おんな	女	phụ nữ; nữ giới
+いえ	家	ngôi nhà
+うち	家	nhà mình
+へや	部屋	căn phòng
+まど	窓	cửa sổ
+と	戸	cánh cửa
+みせ	店	cửa hàng; tiệm
+えき	駅	nhà ga
+くうこう	空港	sân bay
+びょういん	病院	bệnh viện
+ぎんこう	銀行	ngân hàng
+ゆうびんきょく	郵便局	bưu điện
+としょかん	図書館	thư viện
+こうえん	公園	công viên
+みち	道	con đường
+くるま	車	xe hơi; ô tô
+じてんしゃ	自転車	xe đạp
+ひこうき	飛行機	máy bay
+ふね	船	tàu thủy; thuyền
+きっぷ	切符	vé (tàu, xe)
+おかね	お金	tiền; tiền bạc
+さいふ	財布	ví tiền
+でんわ	電話	điện thoại; gọi điện
+けいたい	携帯	điện thoại di động
+しゃしん	写真	bức ảnh
+えいが	映画	bộ phim; điện ảnh
+おんがく	音楽	âm nhạc
+うた	歌	bài hát
+ほん	本	sách
+じしょ	辞書	từ điển
+かばん	鞄	cặp sách; túi xách
+かさ	傘	cái ô; dù
+くつ	靴	giày
+ふく	服	quần áo; trang phục
+めがね	眼鏡	kính mắt
+とけい	時計	đồng hồ
+りょうり	料理	món ăn; nấu ăn
+さかな	魚	cá
+にく	肉	thịt
+やさい	野菜	rau củ
+くだもの	果物	trái cây; hoa quả
+たまご	卵	trứng
+ぎゅうにゅう	牛乳	sữa bò
+おさけ	お酒	rượu; đồ uống có cồn
+てんぷら	天ぷら	món chiên Tempura
+すし	寿司	món Sushi
+さしみ	刺身	món cá sống Sashimi
+うどん	うどん	mì Udon
+そば	蕎麦	mì Soba; bên cạnh
+そば	そば	mì Soba; bên cạnh
+いぬ	犬	con chó
+ねこ	猫	con mèo
+とり	鳥	con chim
+はな	花	bông hoa
+さくら	桜	hoa anh đào
+き	木	cây; gỗ
+やま	山	núi
+かわ	川	sông
+うみ	海	biển
+そら	空	bầu trời
+あめ	雨	mưa
+ゆき	雪	tuyết
+かぜ	風	gió
+かぜ	風邪	cảm cúm; cảm lạnh
+はる	春	mùa xuân
+なつ	夏	mùa hè
+あき	秋	mùa thu
+ふゆ	冬	mùa đông
+こーひー	コーヒー	cà phê
+ぱそこん	パソコン	máy tính cá nhân (PC)
+こんぴゅーたー	コンピューター	máy tính
+こんぴゅーた	コンピュータ	máy tính
+すまほ	スマホ	điện thoại thông minh
+いんたーねっと	インターネット	mạng Internet
+めーる	メール	thư điện tử; tin nhắn
+ほてる	ホテル	khách sạn
+れすとらん	レストラン	nhà hàng
+こんびに	コンビニ	cửa hàng tiện lợi
+すーぱー	スーパー	siêu thị
+でぱーと	デパート	trung tâm thương mại
+たくしー	タクシー	xe taxi
+ばす	バス	xe buýt
+といれ	トイレ	nhà vệ sinh
+てれび	テレビ	tiivi; truyền hình
+かめら	カメラ	máy ảnh
+びーる	ビール	bia
+らーめん	ラーメン	mì Ramen
+ぱん	パン	bánh mì
+けーき	ケーキ	bánh ngọt
+あいすくりーむ	アイスクリーム	kem
+じゅーす	ジュース	nước ép; nước ngọt
+かれー	カレー	món cà ri
+あにめ	アニメ	phim hoạt hình Nhật (Anime)
+まんが	マンガ	truyện tranh (Manga)
+まんが	漫画	truyện tranh (Manga)
+げーむ	ゲーム	trò chơi (Game)
+すぽーつ	スポーツ	thể thao
+さっかー	サッカー	bóng đá
+にゅーす	ニュース	tin tức; thời sự
+ぷれぜんと	プレゼント	món quà
+ぱーてぃー	パーティー	bữa tiệc
+あるばいと	アルバイト	việc làm thêm
+ばいと	バイト	việc làm thêm
+びじねす	ビジネス	kinh doanh; công việc
+ぷろじぇくと	プロジェクト	dự án
+みーてぃんぐ	ミーティング	cuộc họp
+すけじゅーる	スケジュール	lịch trình
+でーた	データ	dữ liệu
+ふぁいる	ファイル	tệp tin; hồ sơ
+しすてむ	システム	hệ thống
+あぷり	アプリ	ứng dụng (App)
+さーびす	サービス	dịch vụ; khuyến mãi
+ぺーじ	ページ	trang (sách, web)
+ぼたん	ボタン	nút bấm; cúc áo
+どあ	ドア	cánh cửa
+てーぶる	テーブル	cái bàn
+べっど	ベッド	cái giường
+しゃわー	シャワー	vòi hoa sen; tắm vòi sen
+えあこん	エアコン	máy điều hòa
+えれべーたー	エレベーター	thang máy
+えすかれーたー	エスカレーター	thang cuốn
+あぱーと	アパート	chung cư nhỏ; căn hộ
+まんしょん	マンション	chung cư cao tầng
+びる	ビル	tòa nhà cao tầng
+てすと	テスト	bài kiểm tra; kiểm thử
+くらす	クラス	lớp học
+のーと	ノート	quyển vở; ghi chú
+ぺん	ペン	cây bút
+ぼーるぺん	ボールペン	bút bi
+しゃーぷぺんしる	シャープペンシル	bút chì bấm
+すぷーん	スプーン	cái thìa; muỗng
+ふぉーく	フォーク	cái nĩa
+ないふ	ナイフ	con dao nhỏ
+こっぷ	コップ	cái cốc; ly
+ぐらす	グラス	ly thủy tinh
+てぃっしゅ	ティッシュ	khăn giấy
+たおる	タオル	khăn tắm; khăn mặt
+しゃつ	シャツ	áo sơ mi
+ずぼん	ズボン	quần dài
+すかーと	スカート	chân váy
+こーと	コート	áo khoác dài
+ぽけっと	ポケット	túi áo/quần
+ばっぐ	バッグ	túi xách
+びざ	ビザ	thị thực (Visa)
+ぱすぽーと	パスポート	hộ chiếu
+すーつけーす	スーツケース	vali hành lý
+ちけっと	チケット	vé; phiếu
+めも	メモ	ghi chú nhanh
+こぴー	コピー	sao chép; photocopy
+さいん	サイン	chữ ký; ký tên
+るーる	ルール	quy tắc; luật lệ
+まねーじゃー	マネージャー	quản lý
+ちーむ	チーム	đội; nhóm
+めんばー	メンバー	thành viên
+せっと	セット	bộ; suất
+めにゅー	メニュー	thực đơn; trình đơn
+れしーと	レシート	hóa đơn bán lẻ
+かーど	カード	thẻ
+くーぽん	クーポン	phiếu giảm giá
+ぽいんと	ポイント	điểm tích lũy; điểm chính
+ちゃんす	チャンス	cơ hội
+いめーじ	イメージ	hình dung; ấn tượng
+れべる	レベル	trình độ; cấp độ
+ばーじょん	バージョン	phiên bản
+えらー	エラー	lỗi (hệ thống)
+ばぐ	バグ	lỗi phần mềm (Bug)
+こーど	コード	mã nguồn; dây cáp
+さーばー	サーバー	máy chủ (Server)
+ぱすわーど	パスワード	mật khẩu
+あかうんと	アカウント	tài khoản
+ろぐいん	ログイン	đăng nhập

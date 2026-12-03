@@ -56,15 +56,18 @@ module TsfBootstrapper =
         ]
         candidates |> List.tryFind File.Exists
 
-    /// Tìm kiếm thư mục dicts\zh đi kèm gói MSIX ("..\dicts\zh") hoặc cạnh BambooMintKey.UI.exe
-    let findSourceZhDictDir () : string option =
+    /// Tìm kiếm thư mục từ điển dữ liệu rời (hỗ trợ cả dicts\ja_dict tránh MRT language pack lẫn dicts\ja)
+    let findSourceSubDictDir (subFolder: string) (binFileName: string) : string option =
         let baseDir = AppContext.BaseDirectory
+        let altFolder = subFolder + "_dict"
         let candidates = [
-            Path.Combine(baseDir, "..", "dicts", "zh")
-            Path.Combine(baseDir, "dicts", "zh")
+            Path.Combine(baseDir, "..", "dicts", altFolder)
+            Path.Combine(baseDir, "dicts", altFolder)
+            Path.Combine(baseDir, "..", "dicts", subFolder)
+            Path.Combine(baseDir, "dicts", subFolder)
         ]
         candidates
-        |> List.tryFind (fun dir -> File.Exists(Path.Combine(dir, "zh-pinyin.bin")))
+        |> List.tryFind (fun dir -> File.Exists(Path.Combine(dir, binFileName)))
 
     let private computeSha256 (filePath: string) : byte array =
         use stream = File.OpenRead(filePath)
@@ -183,27 +186,38 @@ module TsfBootstrapper =
             with ex ->
                 Debug.WriteLine(sprintf "TsfBootstrapper File.Copy warning (%s): %s" targetPath ex.Message)
 
-    /// Đồng bộ tệp dữ liệu từ điển tiếng Trung tách rời (zh-pinyin.bin + LICENSE.txt) sang
-    /// C:\ProgramData\BambooMintKey\dicts\zh\ để mọi tiến trình (kể cả Edge LPAC / UWP AppContainer)
+    /// Đồng bộ các tệp dữ liệu từ điển tách rời (dicts\zh\zh-pinyin.bin và dicts\ja\ja-kana.bin kèm LICENSE.txt)
+    /// sang C:\ProgramData\BambooMintKey\dicts\... để mọi tiến trình (kể cả Edge LPAC / UWP AppContainer)
     /// đều mở được bằng MemoryMappedFile Read-Only nhờ quyền kế thừa từ thư mục cha.
-    let private syncChineseDictionary () =
-        try
-            match findSourceZhDictDir () with
-            | None -> ()
-            | Some srcZhDir ->
-                let targetRoot = getTargetDirectory ()
-                if Directory.Exists(targetRoot) then
-                    let targetZhDir = Path.Combine(targetRoot, "dicts", "zh")
-                    if not (Directory.Exists(targetZhDir)) then
-                        Directory.CreateDirectory(targetZhDir) |> ignore
+    let private syncExternalDictionaries () =
+        let mutable copiedAny = false
+        let syncOne (subFolder: string) (binName: string) =
+            try
+                match findSourceSubDictDir subFolder binName with
+                | None -> ()
+                | Some srcDir ->
+                    let targetRoot = getTargetDirectory ()
+                    if Directory.Exists(targetRoot) then
+                        let targetSubDir = Path.Combine(targetRoot, "dicts", subFolder)
+                        if not (Directory.Exists(targetSubDir)) then
+                            Directory.CreateDirectory(targetSubDir) |> ignore
+                            copiedAny <- true
 
-                    for fileName in [ "zh-pinyin.bin"; "LICENSE.txt" ] do
-                        let srcFile = Path.Combine(srcZhDir, fileName)
-                        let tgtFile = Path.Combine(targetZhDir, fileName)
-                        if File.Exists(srcFile) && not (isFileUpToDate srcFile tgtFile) then
-                            copyDllSafe srcFile tgtFile
-        with ex ->
-            Debug.WriteLine("TsfBootstrapper syncChineseDictionary warning: " + ex.Message)
+                        for fileName in [ binName; "LICENSE.txt" ] do
+                            let srcFile = Path.Combine(srcDir, fileName)
+                            let tgtFile = Path.Combine(targetSubDir, fileName)
+                            if File.Exists(srcFile) && not (isFileUpToDate srcFile tgtFile) then
+                                copyDllSafe srcFile tgtFile
+                                copiedAny <- true
+            with ex ->
+                Debug.WriteLine("TsfBootstrapper syncExternalDictionaries (" + subFolder + ") warning: " + ex.Message)
+
+        syncOne "zh" "zh-pinyin.bin"
+        syncOne "ja" "ja-kana.bin"
+        if copiedAny then
+            let dictsRoot = Path.Combine(getTargetDirectory (), "dicts")
+            if Directory.Exists(dictsRoot) then
+                grantDirectoryPermissions dictsRoot
 
     /// Thực hiện chu trình kiểm tra và tự động triển khai TSF DLL (x64 + x86 WOW64) + từ điển dữ liệu rời
     let ensureRegistered () : bool =
@@ -214,7 +228,7 @@ module TsfBootstrapper =
         | Some sourceDll ->
             let sourceDll32Opt = findSourceDll32 ()
             if isAlreadyRegistered sourceDll sourceDll32Opt then
-                syncChineseDictionary ()
+                syncExternalDictionaries ()
                 Debug.WriteLine("TsfBootstrapper: BambooMintKey (x64/x86) is already properly registered in TSF.")
                 true
             else
@@ -225,7 +239,7 @@ module TsfBootstrapper =
                     if not (Directory.Exists(targetDir)) then
                         Directory.CreateDirectory(targetDir) |> ignore
 
-                    // 1. Sao chép bản 64-bit, 32-bit (nếu có) và từ điển dicts\zh\ ra C:\ProgramData\BambooMintKey\
+                    // 1. Sao chép bản 64-bit, 32-bit (nếu có) và từ điển dicts\zh\, dicts\ja\ ra C:\ProgramData\BambooMintKey\
                     copyDllSafe sourceDll targetDll
                     match sourceDll32Opt with
                     | Some sourceDll32 ->
@@ -233,7 +247,7 @@ module TsfBootstrapper =
                         copyDllSafe sourceDll32 targetDll32
                     | None -> ()
 
-                    syncChineseDictionary ()
+                    syncExternalDictionaries ()
                     grantDirectoryPermissions targetDir
 
                     // 2. Thực thi regsvr32 (1 lần UAC duy nhất: DllRegisterServer x64 sẽ tự gọi SysWOW64\regsvr32 cho BambooMintKey32.dll)

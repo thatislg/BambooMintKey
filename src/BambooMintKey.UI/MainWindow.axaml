@@ -198,7 +198,7 @@
                         <TextBox Name="TxtSandbox" Height="190" AcceptsReturn="True" TextWrapping="Wrap"
                                  Background="#ffffff" BorderThickness="0" Foreground="#0f172a"
                                  FontSize="16" FontWeight="Normal" Padding="14"
-                                 PlaceholderText="Gõ thử tiếng Việt tại đây để kiểm tra phản hồi tức thì..."/>
+                                 PlaceholderText="Gõ thử tiếng Việt, ký hiệu (::mui), tiếng Trung (:;xuexi) hoặc tiếng Nhật (:'nihongo) tại đây..."/>
                     </Border>
                     
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -209,26 +209,30 @@
 
             <!-- TAB 4: THÔNG TIN (ABOUT) -->
             <TabItem Name="TabAbout" Header="Thông tin">
-                <Border Classes="card" Margin="0,8,0,0" Padding="20">
-                    <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="🎍" FontSize="56" HorizontalAlignment="Center"/>
-                        <TextBlock Text="BambooMintKey" FontSize="22" FontWeight="Bold" Foreground="#16a34a" HorizontalAlignment="Center"/>
-                        <TextBlock Name="TxtVersionInfo" Text="Phiên bản (Đang nạp...)" FontSize="12" Foreground="#64748b" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Kiến trúc Text Services Framework (TSF) TIP 64-bit hiện đại cho Windows 10/11." FontSize="11" TextWrapping="Wrap" TextAlignment="Center" Foreground="#334155" MaxWidth="400"/>
-                        
-                        <Separator Background="#e2e8f0" Margin="0,4"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Classes="card" Margin="0,8,0,0" Padding="18">
+                        <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="🎍" FontSize="48" HorizontalAlignment="Center"/>
+                            <TextBlock Text="BambooMintKey" FontSize="22" FontWeight="Bold" Foreground="#16a34a" HorizontalAlignment="Center"/>
+                            <TextBlock Name="TxtVersionInfo" Text="Phiên bản (Đang nạp...)" FontSize="12" Foreground="#64748b" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Kiến trúc Text Services Framework (TSF) TIP 64-bit hiện đại cho Windows 10/11 — Gõ tiếng Việt Telex, ký hiệu (::), tiếng Trung (:;) và tiếng Nhật (:')." FontSize="11" TextWrapping="Wrap" TextAlignment="Center" Foreground="#334155" MaxWidth="430"/>
+                            
+                            <Separator Background="#e2e8f0" Margin="0,2"/>
 
-                        <StackPanel Spacing="4" HorizontalAlignment="Center">
-                            <TextBlock Text="Tác giả: Dương Gia Long &amp; LMO contributors" FontSize="12" Foreground="#0f172a" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Bản quyền: MIT License — Phần mềm Mã Nguồn Mở" FontSize="11" Foreground="#64748b" HorizontalAlignment="Center"/>
-                        </StackPanel>
+                            <StackPanel Spacing="3" HorizontalAlignment="Center">
+                                <TextBlock Text="Tác giả: Dương Gia Long &amp; LMO contributors" FontSize="12" Foreground="#0f172a" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Mã nguồn phần mềm: MIT License" FontSize="11" Foreground="#64748b" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Tệp dữ liệu từ điển rời (dicts/zh, dicts/ja — CC BY-SA 4.0): sử dụng JMdict &amp; KANJIDIC2 © Electronic Dictionary Research and Development Group (edrdg.org), CVDICT (Phong Phan), CC-CEDICT (MDBG), Vietnamese Wiktionary, OpenCC (Apache-2.0) và Unicode Unihan."
+                                           FontSize="10.5" TextWrapping="Wrap" TextAlignment="Center" Foreground="#64748b" MaxWidth="440" Margin="0,2,0,0"/>
+                            </StackPanel>
 
-                        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" Margin="0,10,0,0">
-                            <Button Name="BtnGithub" Classes="secondary" Content="🌐 Trang chủ GitHub"/>
-                            <Button Name="BtnCheckUpdate" Classes="secondary" Content="🔄 Kiểm tra Cập nhật"/>
+                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" Margin="0,6,0,0">
+                                <Button Name="BtnGithub" Classes="secondary" Content="🌐 Trang chủ GitHub"/>
+                                <Button Name="BtnCheckUpdate" Classes="secondary" Content="🔄 Kiểm tra Cập nhật"/>
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
-                </Border>
+                    </Border>
+                </ScrollViewer>
             </TabItem>
         </TabControl>
 

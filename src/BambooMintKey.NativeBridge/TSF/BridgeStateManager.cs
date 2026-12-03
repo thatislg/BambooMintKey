@@ -30,6 +30,7 @@ public static class BridgeStateManager
                 if (!string.IsNullOrEmpty(dllDir))
                 {
                     ZhDictionary.registerAdditionalRootDir(dllDir);
+                    JaDictionary.registerAdditionalRootDir(dllDir);
                 }
             }
         }
@@ -63,8 +64,11 @@ public static class BridgeStateManager
             bool enableSymbol = SharedMemoryManager.EnableSymbolShortcode;
             bool enableZh = SharedMemoryManager.EnableChinesePinyin;
             byte zhScriptByte = SharedMemoryManager.DefaultChineseScript;
+            bool enableJa = SharedMemoryManager.EnableJapanese;
+            byte jaScriptByte = SharedMemoryManager.DefaultJapaneseScript;
             var toneStyle = (toneStyleByte == 1) ? Types.TonePlacementStyle.Traditional : Types.TonePlacementStyle.Modern;
             var zhScript = (zhScriptByte == 1) ? ZhScript.Traditional : ZhScript.Simplified;
+            var jaScript = (jaScriptByte == 1) ? JaScript.Katakana : JaScript.KanjiHiragana;
 
             if (_currentConfig.IsEnabled != isVn ||
                 _currentConfig.AllowRepeatKeyUndo != repeatUndo ||
@@ -75,7 +79,9 @@ public static class BridgeStateManager
                 _currentConfig.EnableEnglishBacktracking != enableBacktrack ||
                 _currentConfig.EnableSymbolShortcode != enableSymbol ||
                 _currentConfig.EnableChinesePinyin != enableZh ||
-                !_currentConfig.DefaultChineseScript.Equals(zhScript))
+                !_currentConfig.DefaultChineseScript.Equals(zhScript) ||
+                _currentConfig.EnableJapanese != enableJa ||
+                !_currentConfig.DefaultJapaneseScript.Equals(jaScript))
             {
                 _currentConfig = new EngineConfig.EngineConfig(
                     isVn,
@@ -88,6 +94,10 @@ public static class BridgeStateManager
                     enableSymbol,
                     enableZh,
                     zhScript,
+                    63,
+                    enableJa,
+                    '\'',
+                    jaScript,
                     63
                 );
             }

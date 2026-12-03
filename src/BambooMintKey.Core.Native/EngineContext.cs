@@ -89,7 +89,11 @@ public sealed unsafe class EngineContext
             Config.EnableSymbolShortcode,
             Config.EnableChinesePinyin,
             Config.DefaultChineseScript,
-            Config.MaxChineseCandidates);
+            Config.MaxChineseCandidates,
+            Config.EnableJapanese,
+            Config.JapaneseTriggerChar,
+            Config.DefaultJapaneseScript,
+            Config.MaxJapaneseCandidates);
     }
 
     /// <summary>Ghi chuỗi <paramref name="text"/> dưới dạng UTF-8 vào bộ đệm preedit và cập nhật độ dài.</summary>
