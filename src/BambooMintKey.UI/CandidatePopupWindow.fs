@@ -16,7 +16,15 @@ open Avalonia.Media
 open Avalonia.Threading
 open FSharp.NativeInterop
 
-/// Dữ liệu trang ứng viên đọc từ SharedMemory Local\BambooMintKey_CandidatePopup_v1.
+/// Một dòng ứng viên đọc từ SharedMemory v2 (tách bạch chữ chính, chữ đối ứng và nghĩa tiếng Việt).
+[<Struct>]
+type PopupRowItem = {
+    PrimaryText: string
+    CounterpartText: string
+    VietnameseGloss: string
+}
+
+/// Dữ liệu trang ứng viên đọc từ SharedMemory Local\BambooMintKey_CandidatePopup_v2 (4096 bytes).
 type CandidatePopupSnapshot = {
     Sequence: int
     Visible: bool
@@ -28,8 +36,10 @@ type CandidatePopupSnapshot = {
     PageIndex: int
     TotalPages: int
     TotalCount: int
-    RawQuery: string
-    Items: string array
+    /// 0 = Ký hiệu (::), 1 = Tiếng Trung Giản thể (:;), 2 = Tiếng Trung Phồn thể (:;;)
+    PopupMode: int
+    HeaderQuery: string
+    Items: PopupRowItem array
 }
 
 module private CandidatePopupWin32 =
@@ -88,7 +98,6 @@ module private CandidatePopupWin32 =
 
     let PAGE_READWRITE = 0x04u
     let FILE_MAP_READ = 0x04u
-    let FILE_MAP_ALL_ACCESS = 0xF001Fu
     let UniversalSddl = "D:(A;;GA;;;WD)(A;;GA;;;AC)(A;;GA;;;S-1-15-2-2)S:(ML;;NW;;;LW)"
 
     let applyNoActivateStyle (hWnd: IntPtr) =
@@ -100,24 +109,66 @@ module private CandidatePopupWin32 =
             with _ -> ()
 
 /// <summary>
-/// Cửa sổ Avalonia hiển thị danh sách ứng viên ký hiệu theo chiều dọc (tối đa 7 mục/trang, phong cách IME Nhật).
-/// Chạy hoàn toàn trong tiến trình BambooMintKey.UI (out-of-process), không bao giờ cướp focus
-/// và không thể gây crash ứng dụng đang gõ.
-/// Thiết kế theo 013_03_Avalonia_Candidate_Popup_Design.md.
+/// Cửa sổ Avalonia hiển thị danh sách ứng viên chiều dọc (tối đa 7 mục/trang) cho cả Ký hiệu (::)
+/// và Tiếng Trung Pinyin (:; / :;;), phân biệt màu sắc ngữ nghĩa giữa Giản thể, Phồn thể và Tiếng Việt.
+/// Chạy hoàn toàn trong tiến trình BambooMintKey.UI (out-of-process), không cướp focus.
+/// Thiết kế theo 013_03 và 014_01_Chinese_Pinyin_Engine_And_UI_Design.md.
 /// </summary>
 [<AllowNullLiteral>]
 type CandidatePopupWindow() as this =
     inherit Window()
 
+    // Bảng màu ngữ nghĩa riêng biệt cho Giản thể, Phồn thể, Tiếng Việt và Ký hiệu
+    let simpPrimaryBrush = SolidColorBrush(Color.Parse("#0D5C3A"))     // Giản thể chính: Xanh ngọc rừng đậm
+    let simpSecondaryBrush = SolidColorBrush(Color.Parse("#1B7A50"))   // Giản thể cột phụ: Xanh ngọc dịu
+    let simpPillBgBrush = SolidColorBrush(Color.Parse("#E8F5EE"))      // Nền xanh mint nhạt
+    let simpAccentBrush = SolidColorBrush(Color.Parse("#1B8A5A"))      // Thanh nhấn dòng chọn Giản thể / Symbol
+
+    let tradPrimaryBrush = SolidColorBrush(Color.Parse("#9A4D0A"))     // Phồn thể chính: Nâu hổ phách đậm
+    let tradSecondaryBrush = SolidColorBrush(Color.Parse("#B35E14"))   // Phồn thể cột phụ: Hổ phách ấm
+    let tradPillBgBrush = SolidColorBrush(Color.Parse("#FFF6E5"))      // Nền hổ phách nhạt
+    let tradSelBgBrush = SolidColorBrush(Color.Parse("#FFF8EC"))       // Nền dòng chọn khi ở chế độ Phồn thể
+
+    let viGlossBrush = SolidColorBrush(Color.Parse("#4B5E78"))         // Nghĩa tiếng Việt: Xanh đá phiến
+    let symbolTextBrush = SolidColorBrush(Color.Parse("#1F2328"))      // Ký hiệu Phase 13: Đen mực chuẩn
+    let mutedIdxBrush = SolidColorBrush(Color.Parse("#656D76"))
+
+    // Tách riêng font theo từng hệ chữ để hiển thị nét Hán tự và dấu Quốc ngữ chuẩn xác nhất
+    let simpFont = FontFamily("Microsoft YaHei UI, Noto Sans CJK SC, sans-serif")
+    let tradFont = FontFamily("Microsoft JhengHei UI, Noto Sans CJK TC, sans-serif")
+    let viFont = FontFamily("Inter, Segoe UI, sans-serif")
+
     let headerQueryText = TextBlock(
         FontSize = 12.0,
         FontWeight = FontWeight.SemiBold,
-        Foreground = SolidColorBrush(Color.Parse("#1B8A5A")),
+        Foreground = simpPrimaryBrush,
+        FontFamily = viFont,
         VerticalAlignment = VerticalAlignment.Center)
+
+    let queryPill = Border(
+        Background = simpPillBgBrush,
+        CornerRadius = CornerRadius(5.0),
+        Padding = Thickness(6.0, 2.0),
+        HorizontalAlignment = HorizontalAlignment.Left,
+        Child = headerQueryText)
+
+    let scriptBadgeText = TextBlock(
+        FontSize = 11.0,
+        FontWeight = FontWeight.Bold,
+        VerticalAlignment = VerticalAlignment.Center)
+
+    let scriptBadgePill = Border(
+        CornerRadius = CornerRadius(4.0),
+        Padding = Thickness(5.0, 1.0),
+        Margin = Thickness(6.0, 0.0, 6.0, 0.0),
+        VerticalAlignment = VerticalAlignment.Center,
+        IsVisible = false,
+        Child = scriptBadgeText)
 
     let headerCountText = TextBlock(
         FontSize = 11.0,
         Foreground = SolidColorBrush(Color.Parse("#6E7781")),
+        FontFamily = viFont,
         VerticalAlignment = VerticalAlignment.Center,
         HorizontalAlignment = HorizontalAlignment.Right)
 
@@ -126,19 +177,16 @@ type CandidatePopupWindow() as this =
     let footerHintText = TextBlock(
         FontSize = 11.0,
         Foreground = SolidColorBrush(Color.Parse("#6E7781")),
+        FontFamily = viFont,
         VerticalAlignment = VerticalAlignment.Center)
 
     let footerPageText = TextBlock(
         FontSize = 11.0,
         FontWeight = FontWeight.SemiBold,
-        Foreground = SolidColorBrush(Color.Parse("#1B8A5A")),
+        Foreground = simpAccentBrush,
+        FontFamily = viFont,
         VerticalAlignment = VerticalAlignment.Center,
         HorizontalAlignment = HorizontalAlignment.Right)
-
-    let selBgBrush = SolidColorBrush(Color.Parse("#E8F5EE"))
-    let accentBrush = SolidColorBrush(Color.Parse("#1B8A5A"))
-    let mutedBrush = SolidColorBrush(Color.Parse("#656D76"))
-    let textBrush = SolidColorBrush(Color.Parse("#1F2328"))
 
     do
         this.WindowDecorations <- WindowDecorations.None
@@ -151,19 +199,16 @@ type CandidatePopupWindow() as this =
         this.TransparencyLevelHint <- [ WindowTransparencyLevel.Transparent ]
         this.SizeToContent <- SizeToContent.WidthAndHeight
 
-        // Header
-        let queryPill = Border(
-            Background = SolidColorBrush(Color.Parse("#E8F5EE")),
-            CornerRadius = CornerRadius(5.0),
-            Padding = Thickness(6.0, 2.0),
-            Child = headerQueryText)
-
+        // Header: [Query Pill] [Spacer] [简/繁 Badge] [Count]
         let headerGrid = Grid(Margin = Thickness(2.0, 0.0, 2.0, 4.0))
         headerGrid.ColumnDefinitions.Add(ColumnDefinition(GridLength.Star))
         headerGrid.ColumnDefinitions.Add(ColumnDefinition(GridLength.Auto))
+        headerGrid.ColumnDefinitions.Add(ColumnDefinition(GridLength.Auto))
         Grid.SetColumn(queryPill, 0)
-        Grid.SetColumn(headerCountText, 1)
+        Grid.SetColumn(scriptBadgePill, 1)
+        Grid.SetColumn(headerCountText, 2)
         headerGrid.Children.Add(queryPill)
+        headerGrid.Children.Add(scriptBadgePill)
         headerGrid.Children.Add(headerCountText)
 
         // Divider
@@ -189,7 +234,7 @@ type CandidatePopupWindow() as this =
 
         let card = Border(
             Margin = Thickness(8.0),
-            MinWidth = 204.0,
+            MinWidth = 216.0,
             Padding = Thickness(8.0, 7.0),
             CornerRadius = CornerRadius(10.0),
             Background = SolidColorBrush(Color.Parse("#FCFCFD")),
@@ -205,10 +250,18 @@ type CandidatePopupWindow() as this =
             | null -> ()
             | handle -> CandidatePopupWin32.applyNoActivateStyle handle.Handle)
 
-    let buildRow (indexInPage: int) (symbol: string) (isSelected: bool) : Control =
+    let buildRow (popupMode: int) (indexInPage: int) (item: PopupRowItem) (isSelected: bool) : Control =
+        let isTradMode = (popupMode = 2)
+        let isZhMode = (popupMode = 1 || popupMode = 2)
+
+        let rowAccent = if isTradMode then tradSecondaryBrush else simpAccentBrush
+        let rowSelBg = if isTradMode then tradSelBgBrush else simpPillBgBrush
+
         let rowGrid = Grid()
         rowGrid.ColumnDefinitions.Add(ColumnDefinition(GridLength(6.0)))
-        rowGrid.ColumnDefinitions.Add(ColumnDefinition(GridLength(22.0)))
+        rowGrid.ColumnDefinitions.Add(ColumnDefinition(GridLength(20.0)))
+        rowGrid.ColumnDefinitions.Add(ColumnDefinition(GridLength.Auto))
+        rowGrid.ColumnDefinitions.Add(ColumnDefinition(GridLength.Auto))
         rowGrid.ColumnDefinitions.Add(ColumnDefinition(GridLength.Star))
 
         if isSelected then
@@ -216,7 +269,7 @@ type CandidatePopupWindow() as this =
                 Width = 3.0,
                 Height = 16.0,
                 CornerRadius = CornerRadius(1.5),
-                Background = accentBrush,
+                Background = rowAccent,
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Center)
             Grid.SetColumn(accentBar, 0)
@@ -226,29 +279,79 @@ type CandidatePopupWindow() as this =
             Text = string (indexInPage + 1),
             FontSize = 12.0,
             FontWeight = FontWeight.SemiBold,
-            Foreground = (if isSelected then accentBrush else mutedBrush),
+            FontFamily = viFont,
+            Foreground = (if isSelected then rowAccent :> IBrush else mutedIdxBrush :> IBrush),
             VerticalAlignment = VerticalAlignment.Center)
         Grid.SetColumn(idxText, 1)
         rowGrid.Children.Add(idxText)
 
+        // Cột chữ chính: màu theo hệ chữ (Giản thể = Xanh ngọc đậm, Phồn thể = Nâu hổ phách đậm, Symbol = Đen mực)
+        let primaryForeground =
+            match popupMode with
+            | 1 -> simpPrimaryBrush :> IBrush
+            | 2 -> tradPrimaryBrush :> IBrush
+            | _ -> symbolTextBrush :> IBrush
+
+        let primaryFont =
+            match popupMode with
+            | 1 -> simpFont
+            | 2 -> tradFont
+            | _ -> viFont
+
         let symText = TextBlock(
-            Text = symbol,
-            FontSize = 16.0,
-            Foreground = textBrush,
+            Text = item.PrimaryText,
+            FontSize = (if isZhMode then 16.5 else 16.0),
+            FontWeight = (if isZhMode then FontWeight.Medium else FontWeight.Normal),
+            FontFamily = primaryFont,
+            Foreground = primaryForeground,
+            MinWidth = (if isZhMode then 38.0 else 0.0),
             VerticalAlignment = VerticalAlignment.Center)
         Grid.SetColumn(symText, 2)
         rowGrid.Children.Add(symText)
 
+        // Cột chữ Hán đối ứng: màu của hệ chữ đối diện (Phồn thể ấm khi gõ Giản; Giản thể xanh dịu khi gõ Phồn)
+        if not (String.IsNullOrEmpty item.CounterpartText) then
+            let counterForeground =
+                if popupMode = 1 then tradSecondaryBrush :> IBrush
+                else simpSecondaryBrush :> IBrush
+            let counterFont =
+                if popupMode = 1 then tradFont else simpFont
+
+            let counterBlock = TextBlock(
+                Text = item.CounterpartText,
+                FontSize = 13.5,
+                FontFamily = counterFont,
+                Foreground = counterForeground,
+                Margin = Thickness(10.0, 0.0, 0.0, 0.0),
+                VerticalAlignment = VerticalAlignment.Center)
+            Grid.SetColumn(counterBlock, 3)
+            rowGrid.Children.Add(counterBlock)
+
+        // Cột nghĩa tiếng Việt: màu Xanh đá phiến tách biệt + font Quốc ngữ riêng
+        if not (String.IsNullOrEmpty item.VietnameseGloss) then
+            let glossBlock = TextBlock(
+                Text = item.VietnameseGloss,
+                FontSize = 12.5,
+                FontFamily = viFont,
+                Foreground = viGlossBrush,
+                MaxWidth = 220.0,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                Margin = Thickness(12.0, 0.0, 0.0, 0.0),
+                VerticalAlignment = VerticalAlignment.Center)
+            Grid.SetColumn(glossBlock, 4)
+            rowGrid.Children.Add(glossBlock)
+
         Border(
             CornerRadius = CornerRadius(6.0),
             Padding = Thickness(4.0, 5.0, 8.0, 5.0),
-            Background = (if isSelected then selBgBrush :> IBrush else Brushes.Transparent :> IBrush),
+            Background = (if isSelected then rowSelBg :> IBrush else Brushes.Transparent :> IBrush),
             Child = rowGrid)
 
     let positionNearAnchor (snap: CandidatePopupSnapshot) =
         let scaling = if this.RenderScaling > 0.0 then this.RenderScaling else 1.0
-        let estWidth = int (Math.Round(224.0 * scaling))
-        let estHeight = int (Math.Round((82.0 + float snap.Items.Length * 32.0) * scaling))
+        let baseDipWidth = if snap.PopupMode = 0 then 230.0 else 356.0
+        let estWidth = int (Math.Round(baseDipWidth * scaling))
+        let estHeight = int (Math.Round((84.0 + float snap.Items.Length * 32.0) * scaling))
         let gap = int (Math.Round(6.0 * scaling))
 
         let mutable x = snap.AnchorLeft
@@ -277,14 +380,46 @@ type CandidatePopupWindow() as this =
             if this.IsVisible then
                 this.Hide()
         else
-            headerQueryText.Text <- "::" + snap.RawQuery
+            headerQueryText.Text <- snap.HeaderQuery
             headerCountText.Text <- string snap.TotalCount + " mục"
+
+            match snap.PopupMode with
+            | 1 ->
+                queryPill.Background <- simpPillBgBrush
+                headerQueryText.Foreground <- simpPrimaryBrush
+                scriptBadgePill.IsVisible <- true
+                scriptBadgePill.Background <- simpPillBgBrush
+                scriptBadgeText.Text <- "简"
+                scriptBadgeText.FontFamily <- simpFont
+                scriptBadgeText.Foreground <- simpPrimaryBrush
+                footerPageText.Foreground <- simpAccentBrush
+            | 2 ->
+                queryPill.Background <- tradPillBgBrush
+                headerQueryText.Foreground <- tradPrimaryBrush
+                scriptBadgePill.IsVisible <- true
+                scriptBadgePill.Background <- tradPillBgBrush
+                scriptBadgeText.Text <- "繁"
+                scriptBadgeText.FontFamily <- tradFont
+                scriptBadgeText.Foreground <- tradPrimaryBrush
+                footerPageText.Foreground <- tradSecondaryBrush
+            | _ ->
+                queryPill.Background <- simpPillBgBrush
+                headerQueryText.Foreground <- simpAccentBrush
+                scriptBadgePill.IsVisible <- false
+                footerPageText.Foreground <- simpAccentBrush
 
             itemsPanel.Children.Clear()
             for i = 0 to snap.Items.Length - 1 do
-                itemsPanel.Children.Add(buildRow i snap.Items.[i] (i = snap.SelectedInPage))
+                itemsPanel.Children.Add(buildRow snap.PopupMode i snap.Items.[i] (i = snap.SelectedInPage))
 
-            footerHintText.Text <- if snap.TotalPages > 1 then "↑↓ · ←→ · 1-7" else "↑↓/Tab · 1-7"
+            footerHintText.Text <-
+                if snap.PopupMode = 1 || snap.PopupMode = 2 then
+                    if snap.TotalPages > 1 then "↑↓/Tab · 1-7 · ←→ · ;"
+                    else "↑↓/Tab · 1-7 · ;"
+                else
+                    if snap.TotalPages > 1 then "↑↓ · ←→ · 1-7"
+                    else "↑↓/Tab · 1-7"
+
             footerPageText.Text <-
                 if snap.TotalPages > 1 then string (snap.PageIndex + 1) + "/" + string snap.TotalPages
                 else ""
@@ -297,19 +432,36 @@ type CandidatePopupWindow() as this =
                 | handle -> CandidatePopupWin32.applyNoActivateStyle handle.Handle
 
 /// <summary>
-/// Quản lý vòng đời lắng nghe SharedMemory Local\BambooMintKey_CandidatePopup_v1
+/// Quản lý vòng đời lắng nghe SharedMemory Local\BambooMintKey_CandidatePopup_v2 (4096 bytes)
 /// và cập nhật CandidatePopupWindow (Avalonia) tức thì khi NativeBridge phát sự kiện.
 /// </summary>
 [<AllowNullLiteral>]
 type CandidatePopupHost() =
-    let mapName = @"Local\BambooMintKey_CandidatePopup_v1"
-    let eventName = @"Local\BambooMintKey_CandidatePopupEvent_v1"
-    let sharedSize = 1024
-    let payloadOffset = 52
+    let mapName = @"Local\BambooMintKey_CandidatePopup_v2"
+    let eventName = @"Local\BambooMintKey_CandidatePopupEvent_v2"
+    let sharedSize = 4096
+    let payloadOffset = 56
 
     let mutable isRunning = false
     let mutable popupWindow: CandidatePopupWindow = null
     let mutable lastSequence = 0
+
+    let parseRowLine (line: string) : PopupRowItem =
+        let tab1 = line.IndexOf('\t')
+        if tab1 < 0 then
+            { PrimaryText = line; CounterpartText = ""; VietnameseGloss = "" }
+        else
+            let primary = line.Substring(0, tab1)
+            let rest = line.Substring(tab1 + 1)
+            let tab2 = rest.IndexOf('\t')
+            if tab2 < 0 then
+                { PrimaryText = primary; CounterpartText = rest; VietnameseGloss = "" }
+            else
+                {
+                    PrimaryText = primary
+                    CounterpartText = rest.Substring(0, tab2)
+                    VietnameseGloss = rest.Substring(tab2 + 1)
+                }
 
     let readSnapshot (pView: IntPtr) : CandidatePopupSnapshot option =
         try
@@ -327,10 +479,11 @@ type CandidatePopupHost() =
                 let totalPages = max 1 (NativePtr.read (NativePtr.ofNativeInt<int> (pView + 32n)))
                 let totalCount = NativePtr.read (NativePtr.ofNativeInt<int> (pView + 36n))
                 let itemCount = NativePtr.read (NativePtr.ofNativeInt<int> (pView + 40n))
-                let payloadLen = NativePtr.read (NativePtr.ofNativeInt<int> (pView + 48n))
+                let popupMode = NativePtr.read (NativePtr.ofNativeInt<int> (pView + 48n))
+                let payloadLen = NativePtr.read (NativePtr.ofNativeInt<int> (pView + 52n))
 
                 let clampedLen = max 0 (min payloadLen (sharedSize - payloadOffset))
-                let rawQuery, items =
+                let headerQuery, items =
                     if visible && clampedLen > 0 then
                         let buf = Array.zeroCreate<byte> clampedLen
                         Marshal.Copy(pView + nativeint payloadOffset, buf, 0, clampedLen)
@@ -338,7 +491,11 @@ type CandidatePopupHost() =
                         let parts = text.Split('\n')
                         let q = if parts.Length > 0 then parts.[0] else ""
                         let count = min (max 0 itemCount) (max 0 (parts.Length - 1))
-                        let arr = if count > 0 then Array.sub parts 1 count else [||]
+                        let arr =
+                            if count > 0 then
+                                Array.init count (fun idx -> parseRowLine parts.[idx + 1])
+                            else
+                                [||]
                         q, arr
                     else
                         "", [||]
@@ -354,7 +511,8 @@ type CandidatePopupHost() =
                     PageIndex = pageIdx
                     TotalPages = totalPages
                     TotalCount = totalCount
-                    RawQuery = rawQuery
+                    PopupMode = popupMode
+                    HeaderQuery = headerQuery
                     Items = items
                 }
         with _ -> None

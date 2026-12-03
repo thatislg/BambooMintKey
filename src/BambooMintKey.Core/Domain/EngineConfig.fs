@@ -3,9 +3,10 @@
 // SPDX-License-Identifier: MIT
 module BambooMintKey.Core.Domain.EngineConfig
 
+open BambooMintKey.Core.Domain
 open BambooMintKey.Core.Domain.Types
 
-// Cấu hình hoạt động của Engine Telex
+// Cấu hình hoạt động của Engine Telex + Symbol + Chinese Pinyin
 type EngineConfig = {
     // Bật/tắt chế độ gõ tiếng Việt (True: V, False: E)
     IsEnabled: bool
@@ -23,6 +24,12 @@ type EngineConfig = {
     EnableEnglishBacktracking: bool
     // Bật/tắt chế độ gõ ký hiệu & icon bằng chuỗi kích hoạt "::" (Phase 13). Mặc định: true.
     EnableSymbolShortcode: bool
+    // Bật/tắt chế độ gõ chữ Hán bằng Pinyin ":;" / ":;;" (Phase 14). Mặc định: true.
+    EnableChinesePinyin: bool
+    // Chế độ chữ Hán mặc định khi gõ ":;" (Simplified hoặc Traditional). Mặc định: Simplified.
+    DefaultChineseScript: ZhScript
+    // Số lượng ứng viên chữ Hán tối đa cho mỗi truy vấn. Mặc định: 63 (9 trang × 7).
+    MaxChineseCandidates: int
 }
 with
     // Cấu hình mặc định của BambooMintKey
@@ -35,4 +42,7 @@ with
         EnableVietnameseDictionary = true
         EnableEnglishBacktracking = true
         EnableSymbolShortcode = true
+        EnableChinesePinyin = true
+        DefaultChineseScript = ZhScript.Simplified
+        MaxChineseCandidates = 63
     }

@@ -1,9 +1,11 @@
 // BambooMintKey - Vietnamese Telex Input Method Editor for Windows
 // Copyright (c) 2026 Dương Gia Long and LMO contributors
 // SPDX-License-Identifier: MIT
+using BambooMintKey.Core.Dictionary;
 using BambooMintKey.Core.Domain;
 using BambooMintKey.Core.Engine;
 using BambooMintKey.NativeBridge.Common;
+using BambooMintKey.NativeBridge.Interop;
 
 namespace BambooMintKey.NativeBridge.TSF;
 
@@ -14,6 +16,28 @@ namespace BambooMintKey.NativeBridge.TSF;
 /// </summary>
 public static class BridgeStateManager
 {
+    static unsafe BridgeStateManager()
+    {
+        try
+        {
+            // Đăng ký thư mục thực tế chứa BambooMintKey.dll để ZhDictionary tìm thấy dicts\zh\zh-pinyin.bin
+            // kể cả khi chạy in-process bên trong Notepad/Edge/Word (nơi AppContext.BaseDirectory là thư mục của app chủ).
+            delegate* unmanaged[Stdcall]<int> fn = &Exports.DllRegisterServer;
+            string dllPath = NativeMethods.GetDllPathFromFunctionPointer((IntPtr)fn);
+            if (!string.IsNullOrEmpty(dllPath))
+            {
+                string? dllDir = Path.GetDirectoryName(dllPath);
+                if (!string.IsNullOrEmpty(dllDir))
+                {
+                    ZhDictionary.registerAdditionalRootDir(dllDir);
+                }
+            }
+        }
+        catch
+        {
+            // Bỏ qua an toàn; ZhDictionary vẫn có fallback CommonApplicationData
+        }
+    }
     // =========================================================================
     // Internal engine state
     // =========================================================================
@@ -36,7 +60,11 @@ public static class BridgeStateManager
             bool freeTone = SharedMemoryManager.AllowFreeTonePlacement;
             bool enableDict = SharedMemoryManager.EnableVietnameseDictionary;
             bool enableBacktrack = SharedMemoryManager.EnableEnglishBacktracking;
+            bool enableSymbol = SharedMemoryManager.EnableSymbolShortcode;
+            bool enableZh = SharedMemoryManager.EnableChinesePinyin;
+            byte zhScriptByte = SharedMemoryManager.DefaultChineseScript;
             var toneStyle = (toneStyleByte == 1) ? Types.TonePlacementStyle.Traditional : Types.TonePlacementStyle.Modern;
+            var zhScript = (zhScriptByte == 1) ? ZhScript.Traditional : ZhScript.Simplified;
 
             if (_currentConfig.IsEnabled != isVn ||
                 _currentConfig.AllowRepeatKeyUndo != repeatUndo ||
@@ -44,7 +72,10 @@ public static class BridgeStateManager
                 _currentConfig.ToneStyle != toneStyle ||
                 _currentConfig.AllowFreeTonePlacement != freeTone ||
                 _currentConfig.EnableVietnameseDictionary != enableDict ||
-                _currentConfig.EnableEnglishBacktracking != enableBacktrack)
+                _currentConfig.EnableEnglishBacktracking != enableBacktrack ||
+                _currentConfig.EnableSymbolShortcode != enableSymbol ||
+                _currentConfig.EnableChinesePinyin != enableZh ||
+                !_currentConfig.DefaultChineseScript.Equals(zhScript))
             {
                 _currentConfig = new EngineConfig.EngineConfig(
                     isVn,
@@ -54,7 +85,10 @@ public static class BridgeStateManager
                     freeTone,
                     enableDict,
                     enableBacktrack,
-                    true
+                    enableSymbol,
+                    enableZh,
+                    zhScript,
+                    63
                 );
             }
             return _currentConfig;

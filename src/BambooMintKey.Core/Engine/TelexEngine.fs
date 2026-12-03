@@ -415,7 +415,7 @@ module TelexEngine =
             | KeyInput.NonCharacter ->
                 (state, EngineAction.PassThrough)
         elif config.EnableSymbolShortcode && state.SymbolState <> SymbolModeState.Idle then
-            SymbolEngine.processKey state input
+            SymbolEngine.processKeyWithConfig state input config
         elif config.EnableSymbolShortcode && state.RawKeys.IsEmpty && state.CanStartSymbolTrigger && input = KeyInput.WordBreak ':' then
             SymbolEngine.enterPendingColon ()
         else

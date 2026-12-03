@@ -12,9 +12,9 @@
 
 **Thuộc module (dự kiến):** `BambooMintKey.Core` (engine Pinyin + từ điển), `dicts/`, `scripts/tools/`, popup ứng viên Avalonia của `BambooMintKey.UI` (tái dùng từ Phase 13)
 
-**Tài liệu liên quan:** [013_00_Symbol_Shortcode_Idea.md](../Phase13/013_00_Symbol_Shortcode_Idea.md), [013_01_Symbol_Shortcode_Sample_Design.md](../Phase13/013_01_Symbol_Shortcode_Sample_Design.md), [013_03_Avalonia_Candidate_Popup_Design.md](../Phase13/013_03_Avalonia_Candidate_Popup_Design.md), [013_04_Symbol_Catalog_Design.md](../Phase13/013_04_Symbol_Catalog_Design.md)
+**Tài liệu liên quan:** [014_01_Chinese_Pinyin_Engine_And_UI_Design.md](./014_01_Chinese_Pinyin_Engine_And_UI_Design.md), [014_02_Chinese_Pinyin_Dictionary_And_Binary_Format_Design.md](./014_02_Chinese_Pinyin_Dictionary_And_Binary_Format_Design.md), [013_00_Symbol_Shortcode_Idea.md](../Phase13/013_00_Symbol_Shortcode_Idea.md), [013_01_Symbol_Shortcode_Sample_Design.md](../Phase13/013_01_Symbol_Shortcode_Sample_Design.md), [013_03_Avalonia_Candidate_Popup_Design.md](../Phase13/013_03_Avalonia_Candidate_Popup_Design.md), [013_04_Symbol_Catalog_Design.md](../Phase13/013_04_Symbol_Catalog_Design.md)
 
-**Trạng thái:** 💡 Bản nháp ý tưởng (2026-12-02). Chưa có thiết kế chi tiết, chưa có code. Dùng để chốt phạm vi trước khi viết `014_01`.
+**Trạng thái:** 💡 Bản nháp ý tưởng (2026-12-02) → Đã lên thiết kế chi tiết tại `014_01` (Engine & UI) và `014_02` (Từ điển & Binary Format).
 
 ---
 
@@ -358,19 +358,21 @@ Cấu hình dự kiến (`config.json`):
 - `:;` → chữ mặc định (`DefaultScript`, mặc định Giản thể); `:;;` → chữ còn lại.
 - Popup hiện cột chữ đối ứng (xám) khi Giản và Phồn khác nhau, header có nhãn `简` / `繁`.
 
-### QnA-3. Nguồn dữ liệu & giấy phép (Q2) — ⏳ Còn mở
+### QnA-3. Nguồn dữ liệu & nghĩa tiếng Việt trên Popup (Q2) — ✅ Đã chốt (2026-12-03)
 
-- **Ý định:** Kết hợp **CC-CEDICT + OpenCC** thành một bộ dữ liệu, hiển thị trên popup ("bản tiếng Trung Việt").
-- **Ghi chú:**
-  - Giấy phép CC-CEDICT là **CC BY-SA 3.0** (đã sửa trong tài liệu; bản đầu ghi nhầm 4.0). Cách làm phổ biến: code MIT, file dữ liệu sinh từ CC-CEDICT phân phối kèm dưới CC BY-SA 3.0 → đặt ở `dicts/zh/` riêng, không nhúng DLL.
-  - OpenCC (Apache-2.0) **chỉ chuyển Giản ↔ Phồn**, không có nghĩa từ. CC-CEDICT có pinyin + Giản + Phồn + **nghĩa tiếng Anh**.
-  - CC-CEDICT + OpenCC **đủ để gõ pinyin ra Giản/Phồn**, nhưng **chưa đủ để hiện nghĩa tiếng Việt** trên popup.
-- **Cần làm rõ:** "Bản tiếng Trung Việt" có nghĩa là popup hiện thêm nghĩa tiếng Việt (`学习 — học tập`) không?
-  - Nếu **có**: cần thêm một từ điển Trung–Việt có giấy phép rõ ràng (đã tìm sơ bộ, chưa thấy nguồn ghi giấy phép rõ) → điều tra ở `1.Investigation`.
-  - Nếu **không** (chỉ gộp dữ liệu Trung): CC-CEDICT + OpenCC là đủ.
+- **Quyết định ✅:** Tích hợp **nghĩa tiếng Việt rút gọn** ngay trên Popup kết hợp từ **CVDICT (`ph0ngp/CVDICT`, CC BY-SA 4.0)** + **CC-CEDICT** + **Unicode Unihan (`kVietnamese` fallback)** + **OpenCC**.
+- **Cách ly bản quyền:** Đặt riêng ở `dicts/zh/` (`zh-pinyin.bin` + `LICENSE.txt` CC BY-SA 4.0), không nhúng vào DLL MIT. Chi tiết tại `014_02`.
 
-### QnA-4. Trọng số tần suất (Q3) — ⏳ Còn mở
+### QnA-4. Trọng số tần suất (Q3) — ✅ Đã thiết kế (2026-12-03)
 
 - **Hỏi:** Chưa rõ trọng số cần để làm gì.
-- **Đáp:** Trọng số chỉ quyết định **thứ tự ứng viên** trên popup (ví dụ `:;shi` nên ra `是` đầu tiên thay vì một chữ hiếm). Không có trọng số bộ gõ vẫn chạy đúng, chỉ là đôi khi chữ hay dùng nằm ở trang sau.
-- **Đề xuất:** MVP chưa cần — xếp theo độ dài cụm từ + thứ tự trong CC-CEDICT. Khi dogfood thấy thứ tự gây khó chịu thì mới tìm nguồn tần suất có giấy phép rõ ràng.
+- **Đáp:** Trọng số quyết định **thứ tự ứng viên** trên popup (ví dụ `:;shi` ra `是` đầu tiên thay vì chữ hiếm).
+- **Giải pháp trong `014_02`:** Tính `Weight: uint16` tự động từ `Unihan kHanyuPinlu` (tần suất thực theo từng âm đọc, Unicode License v3) + `kTGHZ2013` + tần suất `zhwiki` (CC BY-SA).
+
+### QnA-5. Phân biệt màu sắc Giản thể / Phồn thể / Tiếng Việt trên Popup — ✅ Đã chốt (2026-12-03)
+
+- **Yêu cầu:** Khi hiển thị trên Popup, Giản thể, Phồn thể và nghĩa tiếng Việt phải dùng **3 màu sắc khác nhau**.
+- **Quyết định ✅ (đặc tả tại `014_01` mục 3.2 & 5.2):** Gắn màu theo bản chất ngôn ngữ/văn tự (kể cả khi bấm `;` đảo Giản ↔ Phồn):
+  - **Giản thể (`简`):** Xanh ngọc rừng đậm (`#0D5C3A` khi là chữ chính / `#1B7A50` khi ở cột phụ).
+  - **Phồn thể (`繁`):** Nâu hổ phách ấm (`#9A4D0A` khi là chữ chính / `#B35E14` khi ở cột phụ).
+  - **Nghĩa tiếng Việt:** Xanh đá phiến (`#4B5E78`), dùng font chữ Quốc ngữ riêng tách khỏi font CJK.

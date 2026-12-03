@@ -86,7 +86,10 @@ public sealed unsafe class EngineContext
             allowFreeTone,
             enableVietnameseDictionary,
             enableEnglishBacktracking,
-            Config.EnableSymbolShortcode);
+            Config.EnableSymbolShortcode,
+            Config.EnableChinesePinyin,
+            Config.DefaultChineseScript,
+            Config.MaxChineseCandidates);
     }
 
     /// <summary>Ghi chuỗi <paramref name="text"/> dưới dạng UTF-8 vào bộ đệm preedit và cập nhật độ dài.</summary>

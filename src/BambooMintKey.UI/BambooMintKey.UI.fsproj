@@ -37,6 +37,19 @@
     </Content>
   </ItemGroup>
 
+  <ItemGroup Condition="'$(SkipNativeDllCopy)' != 'true' and !$(BaseIntermediateOutputPath.Contains('wappublish')) and Exists('..\..\dicts\zh\zh-pinyin.bin')">
+    <Content Include="..\..\dicts\zh\zh-pinyin.bin">
+      <Link>dicts\zh\zh-pinyin.bin</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="..\..\dicts\zh\LICENSE.txt" Condition="Exists('..\..\dicts\zh\LICENSE.txt')">
+      <Link>dicts\zh\LICENSE.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </Content>
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.1" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.1" />

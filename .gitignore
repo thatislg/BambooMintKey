@@ -43,9 +43,11 @@ _ReSharper*/
 __pycache__/
 *.pyc
 
-## Wikipedia Corpus Dump (tải về tạm, không commit)
+## Wikipedia Corpus Dump & Dictionary Build Cache (tải về tạm, không commit)
 viwiki-latest-pages-articles.xml.bz2
 viwiki-latest-pages-articles.xml
+.cache/
+dicts/zh/zh-pinyin.bin
 
 .fake
 .local/

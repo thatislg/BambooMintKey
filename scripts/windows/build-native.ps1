@@ -27,6 +27,19 @@ if (-not $hasLock) {
 
 try {
 
+# Đảm bảo tệp từ điển nhị phân dicts\zh\zh-pinyin.bin đã được biên dịch từ zh-pinyin.tsv trước khi đóng gói
+$ZhTsvPath = Join-Path $RootDir "dicts\zh\zh-pinyin.tsv"
+$ZhBinPath = Join-Path $RootDir "dicts\zh\zh-pinyin.bin"
+$ZhBuildScript = Join-Path $RootDir "scripts\tools\build_zh_dict.py"
+if ((-not (Test-Path $ZhBinPath)) -and (Test-Path $ZhTsvPath) -and (Test-Path $ZhBuildScript)) {
+    Write-Host "[DICT] Đang biên dịch từ điển tiếng Trung zh-pinyin.bin từ zh-pinyin.tsv..." -ForegroundColor Cyan
+    python $ZhBuildScript --compile-only
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "[LỖI] Biên dịch zh-pinyin.bin thất bại!" -ForegroundColor Red
+        exit $LASTEXITCODE
+    }
+}
+
 function Invoke-PublishNativeForRuntime {
     param (
         [string]$TargetRuntime

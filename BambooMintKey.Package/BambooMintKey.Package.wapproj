@@ -110,6 +110,14 @@
       <Link>BambooMintKey32.dll</Link>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="..\dicts\zh\zh-pinyin.bin">
+      <Link>dicts\zh\zh-pinyin.bin</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\dicts\zh\LICENSE.txt">
+      <Link>dicts\zh\LICENSE.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <None Include="Package.StoreAssociation.xml" />
     <None Include="BambooMintKey.Package_TemporaryKey.pfx" />
     <Content Include="Images\*.png" />
@@ -123,16 +131,18 @@
       <AdditionalProperties>SkipNativeDllCopy=true</AdditionalProperties>
     </ProjectReference>
   </ItemGroup>
-  <Target Name="EnsureWapPublishAssets" BeforeTargets="BeforeBuild">
-    <Exec Command="dotnet restore &quot;$(MSBuildThisFileDirectory)..\BambooMintKey.slnx&quot;" Condition="!Exists('$(MSBuildThisFileDirectory)..\src\BambooMintKey.Core\obj\project.assets.json')" />
-    <Exec Command="dotnet restore &quot;$(MSBuildThisFileDirectory)..\src\BambooMintKey.UI\BambooMintKey.UI.fsproj&quot; -p:BaseIntermediateOutputPath=obj\wappublish\win-x64\ -r win-x64" Condition="!Exists('$(MSBuildThisFileDirectory)..\src\BambooMintKey.UI\obj\wappublish\win-x64\project.assets.json')" />
-  </Target>
-  <!-- Tự động publish NativeAOT BambooMintKey.dll nếu chưa có trong publish\win-x64 -->
-  <!-- Tự động đồng bộ phiên bản từ Package.appxmanifest sang Directory.Build.props khi build -->
-  <Target Name="SyncVersionFromAppxManifest" BeforeTargets="PrepareForBuild;ResolveProjectReferences;BeforeBuild;PublishNativeBridgeAot">
+  <!-- Tự động đồng bộ phiên bản từ Package.appxmanifest sang Directory.Build.props trước tiên -->
+  <Target Name="SyncVersionFromAppxManifest" BeforeTargets="EnsureWapPublishAssets;PrepareForBuild;ResolveProjectReferences;_ExpandProjectReferences;BeforeBuild;PublishNativeBridgeAot">
     <Exec Command="powershell.exe -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\scripts\windows\sync-version.ps1&quot;" />
   </Target>
-  <Target Name="PublishNativeBridgeAot" BeforeTargets="PrepareForBuild;ResolveProjectReferences;BeforeBuild">
+  <!-- Khôi phục project.assets.json cho wappublish TRƯỚC ResolveProjectReferences / _ExpandProjectReferences của DesktopBridge -->
+  <Target Name="EnsureWapPublishAssets" BeforeTargets="PrepareForBuild;ResolveProjectReferences;_ExpandProjectReferences;BeforeBuild">
+    <Exec Command="dotnet restore &quot;$(MSBuildThisFileDirectory)..\BambooMintKey.slnx&quot;" Condition="!Exists('$(MSBuildThisFileDirectory)..\src\BambooMintKey.Core\obj\project.assets.json')" />
+    <Exec Command="dotnet restore &quot;$(MSBuildThisFileDirectory)..\src\BambooMintKey.UI\BambooMintKey.UI.fsproj&quot; -p:BaseIntermediateOutputPath=obj\wappublish\win-x64\ -r win-x64" Condition="!Exists('$(MSBuildThisFileDirectory)..\src\BambooMintKey.UI\obj\wappublish\win-x64\project.assets.json')" />
+    <Exec Command="dotnet restore &quot;$(MSBuildThisFileDirectory)..\src\BambooMintKey.UI\BambooMintKey.UI.fsproj&quot; -p:BaseIntermediateOutputPath=obj\wappublish\win-x86\ -r win-x86" Condition="!Exists('$(MSBuildThisFileDirectory)..\src\BambooMintKey.UI\obj\wappublish\win-x86\project.assets.json')" />
+  </Target>
+  <!-- Tự động publish NativeAOT BambooMintKey.dll nếu chưa có trong publish\win-x64 -->
+  <Target Name="PublishNativeBridgeAot" BeforeTargets="PrepareForBuild;ResolveProjectReferences;_ExpandProjectReferences;BeforeBuild">
     <Exec Command="powershell.exe -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\scripts\windows\build-native.ps1&quot; -Configuration Release -Runtime win-x64 -IncludeX86" />
   </Target>
 </Project>

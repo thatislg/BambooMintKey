@@ -44,3 +44,33 @@ bảo hộ bản quyền.
 - **Source:** https://github.com/first20hours/google-10000-english
 - **Derived from:** Google Web Trillion Word Corpus (Peter Norvig)
 - **License:** MIT License / Public Domain (Open Data)
+
+---
+
+## 4. Từ Điển Tiếng Trung – Việt (`dicts/zh/`) — Phân Phối Tách Rời (Separate Data Works)
+
+Khác với các từ điển tiếng Việt / tiếng Anh được nhúng trong assembly MIT, dữ liệu từ điển gõ Pinyin tiếng Trung (`dicts/zh/zh-pinyin.tsv`, `dicts/zh/zh-pinyin.bin`) được **phân phối như tệp dữ liệu độc lập** (không nhúng vào mã nguồn hay tệp thực thi `.dll`/`.exe` của BambooMintKey) dưới giấy phép **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)** kèm tệp `dicts/zh/LICENSE.txt`.
+
+### 4.1. CVDICT (Từ điển Trung – Việt)
+- **Description:** Chinese–Vietnamese dictionary dataset derived from CC-CEDICT
+- **Author / Maintainer:** Phong Phan (`ph0ngp`)
+- **Source:** https://github.com/ph0ngp/CVDICT
+- **License:** Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+
+### 4.2. CC-CEDICT
+- **Description:** Community-maintained Chinese–English dictionary
+- **Maintainer:** MDBG (baseline by Paul Denisowski)
+- **Source:** https://www.mdbg.net/chinese/dictionary?page=cc-cedict
+- **License:** Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+
+### 4.3. Unicode Unihan Database
+- **Description:** Han character readings (`kMandarin`, `kHanyuPinlu`, `kTGHZ2013`, `kFrequency`, `kVietnamese`)
+- **Author:** Unicode, Inc.
+- **Source:** https://www.unicode.org/charts/unihan.html
+- **License:** Unicode License v3
+
+### 4.4. OpenCC (Open Chinese Convert)
+- **Description:** Simplified–Traditional Chinese conversion tables (`STCharacters.txt`)
+- **Author:** Carbo Kuo (BYVoid) and contributors
+- **Source:** https://github.com/BYVoid/OpenCC
+- **License:** Apache License 2.0

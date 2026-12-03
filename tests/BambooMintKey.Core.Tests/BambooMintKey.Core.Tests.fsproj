@@ -45,6 +45,9 @@
     <Compile Include="CorpusBenchmarkTests.fs" />
     <Compile Include="SymbolDictionaryTests.fs" />
     <Compile Include="SymbolEngineTests.fs" />
+    <Compile Include="PinyinSyllablesTests.fs" />
+    <Compile Include="ZhDictionaryTests.fs" />
+    <Compile Include="PinyinEngineTests.fs" />
   </ItemGroup>
 
 </Project>

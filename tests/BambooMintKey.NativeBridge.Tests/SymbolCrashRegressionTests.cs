@@ -56,7 +56,10 @@ public unsafe class SymbolCrashRegressionTests
         string[] files =
         [
             Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Engine", "SymbolEngine.fs"),
-            Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Dictionary", "SymbolDictionary.fs")
+            Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Dictionary", "SymbolDictionary.fs"),
+            Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Dictionary", "PinyinSyllables.fs"),
+            Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Dictionary", "ZhDictionary.fs"),
+            Path.Combine(repoRoot, "src", "BambooMintKey.Core", "Engine", "PinyinEngine.fs")
         ];
 
         string[] forbidden = ["sprintf", "failwithf", "printfn", "kprintf"];
@@ -107,12 +110,15 @@ public unsafe class SymbolCrashRegressionTests
     [Fact]
     public void CandidatePopupIpc_ShowUpdateHide_DoesNotCrash()
     {
+        static CandidateItem[] ToItems(string[] syms) =>
+            syms.Select(s => new CandidateItem(s, "", "")).ToArray();
+
         var pages = new[]
         {
-            new CandidatePage(["→", "←", "↑", "↓", "⇒", "⇔", "↔"], 0, 0, 1, 7, "mui"),
-            new CandidatePage(["①", "②", "③", "④", "⑤", "⑥", "⑦"], 3, 0, 3, 20, "tron"),
-            new CandidatePage(["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"], 2, 0, 2, 11, "vuong"),
-            new CandidatePage(["⚠️", "❗", "❓"], 0, 0, 1, 3, "canhbao")
+            new CandidatePage(["→", "←", "↑", "↓", "⇒", "⇔", "↔"], ToItems(["→", "←", "↑", "↓", "⇒", "⇔", "↔"]), CandidatePopupMode.Symbol, "::mui", 0, 0, 1, 7, "mui"),
+            new CandidatePage(["①", "②", "③", "④", "⑤", "⑥", "⑦"], ToItems(["①", "②", "③", "④", "⑤", "⑥", "⑦"]), CandidatePopupMode.Symbol, "::tron", 3, 0, 3, 20, "tron"),
+            new CandidatePage(["学习", "学", "学校"], [new CandidateItem("学习", "學習", "học tập; học"), new CandidateItem("学", "學", "học"), new CandidateItem("学校", "學校", "trường học")], CandidatePopupMode.ChineseSimplified, ":;xue'xi", 0, 0, 1, 3, "xuexi"),
+            new CandidatePage(["發", "髮"], [new CandidateItem("發", "发", "phát; gửi đi"), new CandidateItem("髮", "发", "tóc")], CandidatePopupMode.ChineseTraditional, ":;;fa", 1, 0, 1, 2, "fa")
         };
 
         for (int i = 0; i < 30; i++)
@@ -120,7 +126,7 @@ public unsafe class SymbolCrashRegressionTests
             Assert.True(CandidatePopupWindow.ShowOrUpdate(pages[i % pages.Length]));
         }
 
-        Assert.False(CandidatePopupWindow.ShowOrUpdate(new CandidatePage([], 0, 0, 0, 0, "before")));
+        Assert.False(CandidatePopupWindow.ShowOrUpdate(new CandidatePage([], [], CandidatePopupMode.Symbol, "::before", 0, 0, 0, 0, "before")));
         CandidatePopupWindow.Hide();
     }
 
@@ -162,6 +168,22 @@ public unsafe class SymbolCrashRegressionTests
                 Assert.True(aCommit.IsCommit);
                 CompositionManager.HandleEngineAction(service, mock.ContextPtr, aCommit, stCommit.TransformedText);
                 Assert.Equal("→", mock.LastSetText);
+
+                // Kiểm chứng luôn luồng tiếng Trung Pinyin ":;xuexi" + Space -> commit "学习"
+                BridgeStateManager.ProcessWordBreak(':');
+                BridgeStateManager.ProcessWordBreak(';');
+                foreach (char ch in "xuexi")
+                {
+                    var (stZh, aZh) = BridgeStateManager.ProcessKey(ch);
+                    Assert.True(aZh.IsUpdateComposition);
+                    CompositionManager.HandleEngineAction(service, mock.ContextPtr, aZh, stZh.TransformedText);
+                }
+                Assert.Equal(0, mock.GetActiveViewCallCount);
+
+                var (stZhCommit, aZhCommit) = BridgeStateManager.ProcessWordBreak(' ');
+                Assert.True(aZhCommit.IsCommit);
+                CompositionManager.HandleEngineAction(service, mock.ContextPtr, aZhCommit, stZhCommit.TransformedText);
+                Assert.Equal("学习", mock.LastSetText);
             }
             finally
             {

@@ -1,0 +1,31 @@
+BambooMintKey Chinese–Vietnamese Pinyin Dictionary Data (`dicts/zh/`)
+=======================================================================
+
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+License URL: https://creativecommons.org/licenses/by-sa/4.0/
+
+IMPORTANT NOTE ON SEPARATION OF WORKS:
+This directory (`dicts/zh/`) contains standalone lexical data files distributed
+independently alongside the BambooMintKey software. While BambooMintKey's source
+code and executable binaries are licensed under the MIT License, the dictionary
+data files in this folder (`zh-pinyin.tsv`, `zh-pinyin.bin`) are derivative
+database works licensed under CC BY-SA 4.0.
+
+Attribution of Upstream Open Data Sources:
+------------------------------------------
+1. CVDICT (Chinese–Vietnamese Dictionary)
+   - Author: Phong Phan (https://github.com/ph0ngp/CVDICT)
+   - License: CC BY-SA 4.0
+
+2. CC-CEDICT (Community-maintained Chinese–English Dictionary)
+   - Maintainer: MDBG (https://www.mdbg.net/chinese/dictionary?page=cc-cedict)
+   - Original baseline: Paul Denisowski (CEDICT, 1997)
+   - License: CC BY-SA 4.0
+
+3. Unicode Unihan Database (kMandarin, kHanyuPinlu, kTGHZ2013, kFrequency, kVietnamese)
+   - Copyright (c) 1991-2026 Unicode, Inc. (https://www.unicode.org/charts/unihan.html)
+   - License: Unicode License v3 (https://www.unicode.org/license.txt)
+
+4. OpenCC (Open Chinese Convert — STCharacters)
+   - Author: Carbo Kuo / BYVoid and contributors (https://github.com/BYVoid/OpenCC)
+   - License: Apache License 2.0

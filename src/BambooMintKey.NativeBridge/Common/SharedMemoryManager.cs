@@ -208,6 +208,10 @@ public static unsafe class SharedMemoryManager
         pShared[21] = 0; // 0 = EnablePreedit Off
         pShared[22] = 1; // 1 = EnableVietnameseDictionary On
         pShared[23] = 1; // 1 = EnableEnglishBacktracking On
+        pShared[25] = 1; // 1 = EnableSymbolShortcode On (Phase 13)
+        pShared[26] = 1; // 1 = EnableChinesePinyin On (Phase 14)
+        pShared[27] = 0; // 0 = DefaultChineseScript Simplified, 1 = Traditional
+        pShared[28] = 0xA5; // Cờ đánh dấu đã khởi tạo vùng mở rộng Phase 13/14
     }
 
     /// <summary>
@@ -342,6 +346,10 @@ public static unsafe class SharedMemoryManager
             pShared[21] = (byte)(ParseBool("enablePreedit", false) ? 1 : 0);
             pShared[22] = (byte)(ParseBool("enableVietnameseDictionary", true) ? 1 : 0);
             pShared[23] = (byte)(ParseBool("enableEnglishBacktracking", true) ? 1 : 0);
+            pShared[25] = (byte)(ParseBool("enableSymbolShortcode", true) ? 1 : 0);
+            pShared[26] = (byte)(ParseBool("enableChinesePinyin", true) ? 1 : 0);
+            pShared[27] = (byte)ParseUint("defaultChineseScript", 0);
+            pShared[28] = 0xA5;
 
             DebugLog.Write($"Loaded config from disk: hotkeyPreset={pShared[7]}, vKey=0x{vKey:X2}, mods=0x{mods:X4}, preedit={pShared[21]}, dict={pShared[22]}, backtrack={pShared[23]}");
         }
@@ -931,6 +939,80 @@ public static unsafe class SharedMemoryManager
             if (_pShared != null)
             {
                 _pShared[23] = (byte)(value ? 1 : 0);
+                SignalStateChanged();
+            }
+        }
+    }
+
+    private static void EnsureShortcodeDefaultsInitialized()
+    {
+        if (_pShared != null && _pShared[28] != 0xA5)
+        {
+            _pShared[25] = 1;
+            _pShared[26] = 1;
+            _pShared[27] = 0;
+            _pShared[28] = 0xA5;
+        }
+    }
+
+    /// <summary>Bật/tắt chế độ gõ ký hiệu "::" (Phase 13). Mặc định: true.</summary>
+    public static bool EnableSymbolShortcode
+    {
+        get
+        {
+            EnsureInitialized();
+            EnsureShortcodeDefaultsInitialized();
+            return _pShared != null ? (_pShared[25] != 0) : true;
+        }
+        set
+        {
+            EnsureInitialized();
+            EnsureShortcodeDefaultsInitialized();
+            if (_pShared != null)
+            {
+                _pShared[25] = (byte)(value ? 1 : 0);
+                SignalStateChanged();
+            }
+        }
+    }
+
+    /// <summary>Bật/tắt chế độ gõ chữ Hán bằng Pinyin ":;" (Phase 14). Mặc định: true.</summary>
+    public static bool EnableChinesePinyin
+    {
+        get
+        {
+            EnsureInitialized();
+            EnsureShortcodeDefaultsInitialized();
+            return _pShared != null ? (_pShared[26] != 0) : true;
+        }
+        set
+        {
+            EnsureInitialized();
+            EnsureShortcodeDefaultsInitialized();
+            if (_pShared != null)
+            {
+                _pShared[26] = (byte)(value ? 1 : 0);
+                SignalStateChanged();
+            }
+        }
+    }
+
+    /// <summary>Chế độ chữ Hán mặc định khi gõ ":;" (0 = Simplified, 1 = Traditional).</summary>
+    public static byte DefaultChineseScript
+    {
+        get
+        {
+            EnsureInitialized();
+            EnsureShortcodeDefaultsInitialized();
+            return _pShared != null ? _pShared[27] : (byte)0;
+        }
+        set
+        {
+            EnsureInitialized();
+            EnsureShortcodeDefaultsInitialized();
+            if (_pShared != null)
+            {
+                _pShared[27] = value;
                 SignalStateChanged();
             }
         }

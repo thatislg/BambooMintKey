@@ -138,7 +138,7 @@ public static unsafe class KeyEventSinkImpl
             if (inputChar.HasValue)
             {
                 char c = inputChar.Value;
-                // Nếu là ký tự bảng chữ cái, đang có composition, hoặc ':' hợp lệ ở đầu từ (kích hoạt "::")
+                // Nếu là ký tự bảng chữ cái, đang có composition, hoặc ':' hợp lệ ở đầu từ (kích hoạt "::" / ":;")
                 if (char.IsLetter(c) || hasComp ||
                     (c == ':' && BridgeStateManager.CanStartSymbolTrigger && BridgeStateManager.Config.EnableSymbolShortcode))
                 {

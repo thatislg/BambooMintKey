@@ -32,16 +32,16 @@ public struct Win32Point
 /// </summary>
 public static unsafe class CandidatePopupWindow
 {
-    private const string MapName = @"Local\BambooMintKey_CandidatePopup_v1";
-    private const string EventName = @"Local\BambooMintKey_CandidatePopupEvent_v1";
+    private const string MapName = @"Local\BambooMintKey_CandidatePopup_v2";
+    private const string EventName = @"Local\BambooMintKey_CandidatePopupEvent_v2";
     private const string UiMutexName = @"Local\BambooMintKey_UI_SingleInstance_Mutex";
     private const string UniversalSddl = "D:(A;;GA;;;WD)(A;;GA;;;AC)(A;;GA;;;S-1-15-2-2)S:(ML;;NW;;;LW)";
 
     private const uint PageReadWrite = 0x04;
     private const uint FileMapWrite = 0x02;
     private const uint Synchronize = 0x00100000;
-    private const int SharedSize = 1024;
-    private const int PayloadOffset = 52;
+    private const int SharedSize = 4096;
+    private const int PayloadOffset = 56;
     private const int MaxPayloadBytes = SharedSize - PayloadOffset;
 
     private static IntPtr _hMap = IntPtr.Zero;
@@ -200,13 +200,29 @@ public static unsafe class CandidatePopupWindow
 
             TryGetWin32AnchorRect(out var anchor, out bool fromCaret);
 
-            var sb = new StringBuilder(128);
-            sb.Append(page.RawQuery);
-            int itemCount = Math.Min(7, page.Items.Length);
+            var sb = new StringBuilder(256);
+            string headerLine = !string.IsNullOrEmpty(page.HeaderQuery) ? page.HeaderQuery : ("::" + page.RawQuery);
+            sb.Append(headerLine);
+
+            int entryCount = page.Entries != null ? page.Entries.Length : 0;
+            int itemCount = Math.Min(7, Math.Max(page.Items.Length, entryCount));
             for (int i = 0; i < itemCount; i++)
             {
                 sb.Append('\n');
-                sb.Append(page.Items[i]);
+                if (page.Entries != null && i < page.Entries.Length)
+                {
+                    var entry = page.Entries[i];
+                    sb.Append(entry.PrimaryText ?? "");
+                    sb.Append('\t');
+                    sb.Append(entry.CounterpartText ?? "");
+                    sb.Append('\t');
+                    sb.Append(entry.VietnameseGloss ?? "");
+                }
+                else
+                {
+                    sb.Append(page.Items[i]);
+                    sb.Append("\t\t");
+                }
             }
 
             byte[] payload = Encoding.UTF8.GetBytes(sb.ToString());
@@ -224,7 +240,8 @@ public static unsafe class CandidatePopupWindow
             header[9] = page.TotalCount;
             header[10] = itemCount;
             header[11] = fromCaret ? 1 : 0;
-            header[12] = payloadLen;
+            header[12] = (int)page.Mode;
+            header[13] = payloadLen;
 
             if (payloadLen > 0)
             {
@@ -258,7 +275,7 @@ public static unsafe class CandidatePopupWindow
 
             header[1] = 0; // Visible = 0
             header[10] = 0;
-            header[12] = 0;
+            header[13] = 0;
             header[0] = Interlocked.Increment(ref _sequence);
 
             if (_hEvent != IntPtr.Zero)

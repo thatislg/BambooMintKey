@@ -6,11 +6,12 @@ namespace BambooMintKey.Core.Engine
 open System
 open BambooMintKey.Core.Domain
 open BambooMintKey.Core.Domain.Types
+open BambooMintKey.Core.Domain.EngineConfig
 open BambooMintKey.Core.Dictionary
 
 /// <summary>
-/// Máy trạng thái thuần (pure) cho chế độ gõ ký hiệu &amp; icon bằng từ khóa "::" kèm Inline Preview.
-/// Thiết kế theo 013_01_Symbol_Shortcode_Sample_Design.md.
+/// Máy trạng thái thuần (pure) điều phối chế độ gõ ký hiệu ("::") và tiếng Trung Pinyin (":;" / ":;;").
+/// Thiết kế theo 013_01_Symbol_Shortcode_Sample_Design.md và 014_01_Chinese_Pinyin_Engine_And_UI_Design.md.
 /// </summary>
 module SymbolEngine =
 
@@ -19,14 +20,14 @@ module SymbolEngine =
 
     let private isLineBreakChar (c: char) : bool = c = '\n' || c = '\r'
 
-    /// Các ký tự kết thúc mà sau đó chuỗi kích hoạt "::" được phép khởi động lại.
+    /// Các ký tự kết thúc mà sau đó chuỗi kích hoạt "::" / ":;" được phép khởi động lại.
     let isTriggerBoundaryChar (c: char) : bool =
         Char.IsWhiteSpace c || c = '(' || c = '[' || c = '{' || c = '"' || c = '\''
 
     let private emptyWithBoundary (canStart: bool) : WordState =
         { WordState.Empty with CanStartSymbolTrigger = canStart }
 
-    /// Cập nhật cờ cho phép kích hoạt "::" ở đầu từ (dùng cho tầng nền tảng khi phím không bị nuốt).
+    /// Cập nhật cờ cho phép kích hoạt "::" / ":;" ở đầu từ (dùng cho tầng nền tảng khi phím không bị nuốt).
     let withTriggerBoundary (canStart: bool) (state: WordState) : WordState =
         { state with CanStartSymbolTrigger = canStart }
 
@@ -36,7 +37,7 @@ module SymbolEngine =
             SymbolState = symbolState
             CanStartSymbolTrigger = false }
 
-    /// Dựng chuỗi hiển thị Inline Preview trong composition:
+    /// Dựng chuỗi hiển thị Inline Preview trong composition cho chế độ ký hiệu "::":
     /// - 0 ứng viên: "::before"
     /// - 1 ứng viên: "::vn 🇻🇳"
     /// - >1 ứng viên: "::mui → (1/7)"
@@ -58,7 +59,7 @@ module SymbolEngine =
             SelectedIndex = 0
         }
 
-    /// Lấy thông tin trang ứng viên hiện tại (tối đa 7 mục) nếu đang ở Collecting và có ít nhất 1 ứng viên.
+    /// Lấy thông tin trang ứng viên hiện tại (tối đa 7 mục) cho cả chế độ Ký hiệu ("::") và Tiếng Trung (":;").
     let tryGetCandidatePage (state: WordState) : CandidatePage option =
         match state.SymbolState with
         | SymbolModeState.Collecting s when s.Candidates.Length > 0 ->
@@ -68,36 +69,57 @@ module SymbolEngine =
             let pageStart = pageIdx * PageSize
             let pageCount = min PageSize (total - pageStart)
             let items = Array.sub s.Candidates pageStart pageCount
+            let entries =
+                items
+                |> Array.map (fun sym ->
+                    {
+                        PrimaryText = sym
+                        CounterpartText = ""
+                        VietnameseGloss = ""
+                    })
             Some {
                 Items = items
+                Entries = entries
+                Mode = CandidatePopupMode.Symbol
+                HeaderQuery = "::" + s.RawQuery
                 SelectedInPage = s.SelectedIndex - pageStart
                 PageIndex = pageIdx
                 TotalPages = totalPages
                 TotalCount = total
                 RawQuery = s.RawQuery
             }
+        | SymbolModeState.ZhCollecting zhSession ->
+            PinyinEngine.tryGetCandidatePage zhSession
         | _ -> None
 
-    /// Chuỗi composition gọn ("::mui") dùng khi cửa sổ popup ứng viên đang hiển thị.
+    /// Chuỗi composition gọn ("::mui" hoặc ":;xue'xi") dùng khi cửa sổ popup ứng viên đang hiển thị.
     let getCompactCompositionText (state: WordState) : string =
         match state.SymbolState with
         | SymbolModeState.Collecting s when s.Candidates.Length > 0 -> "::" + s.RawQuery
+        | SymbolModeState.ZhCollecting zh when zh.Candidates.Length > 0 -> PinyinEngine.getHeaderQuery zh
         | _ -> state.TransformedText
 
-    /// Bắt đầu trạng thái chờ dấu ':' thứ hai khi gặp ':' hợp lệ ở đầu từ.
+    /// Bắt đầu trạng thái chờ dấu ':' thứ hai hoặc ';' khi gặp ':' hợp lệ ở đầu từ.
     let enterPendingColon () : WordState * EngineAction =
         (withSymbolState SymbolModeState.PendingColon ":", EngineAction.UpdateComposition ":")
 
-    /// Xử lý một phím khi engine đang ở trong SymbolModeState (khác Idle).
-    let processKey (state: WordState) (input: KeyInput) : WordState * EngineAction =
+    /// Xử lý một phím khi engine đang ở trong SymbolModeState (khác Idle), có xét EngineConfig.
+    let processKeyWithConfig (state: WordState) (input: KeyInput) (config: EngineConfig) : WordState * EngineAction =
         match state.SymbolState with
         | SymbolModeState.Idle ->
             (state, EngineAction.PassThrough)
 
+        | SymbolModeState.ZhTriggerReady _
+        | SymbolModeState.ZhCollecting _ ->
+            PinyinEngine.processKey state input config
+
         | SymbolModeState.PendingColon ->
             match input with
-            | KeyInput.WordBreak ':' ->
+            | KeyInput.WordBreak ':' when config.EnableSymbolShortcode ->
                 (withSymbolState SymbolModeState.TriggerReady "::", EngineAction.UpdateComposition "::")
+
+            | KeyInput.WordBreak ';' when config.EnableChinesePinyin ->
+                PinyinEngine.enterTriggerReady config
 
             | KeyInput.Backspace ->
                 (emptyWithBoundary true, EngineAction.UpdateComposition "")
@@ -161,13 +183,11 @@ module SymbolEngine =
 
             match input with
             | KeyInput.Char c when c >= '1' && c <= '7' && session.Candidates.Length > 0 ->
-                // Chọn và chốt ngay ứng viên thứ (1..7) trên trang hiện tại
                 let pageStart = (session.SelectedIndex / PageSize) * PageSize
                 let targetIdx = pageStart + (int c - int '1')
                 if targetIdx < session.Candidates.Length then
                     (emptyWithBoundary true, EngineAction.Commit session.Candidates[targetIdx])
                 else
-                    // Số vượt quá số mục trên trang hiện tại -> giữ nguyên phiên để tránh thoát nhầm
                     (state, EngineAction.UpdateComposition (formatPreview session))
 
             | KeyInput.Char c when Char.IsLetterOrDigit c ->
@@ -233,7 +253,6 @@ module SymbolEngine =
 
             | KeyInput.WordBreak c ->
                 if (c = ' ' || isLineBreakChar c) && session.Candidates.Length > 0 then
-                    // Chốt ứng viên đang chọn và tiêu thụ phím Space/Enter (không thêm khoảng trắng thừa)
                     let chosen = session.Candidates[session.SelectedIndex]
                     (emptyWithBoundary true, EngineAction.Commit chosen)
                 else
@@ -247,3 +266,7 @@ module SymbolEngine =
 
             | KeyInput.NonCharacter ->
                 (emptyWithBoundary true, EngineAction.Commit ("::" + session.RawQuery))
+
+    /// Tương thích ngược cho các caller không truyền EngineConfig (dùng EngineConfig.Default).
+    let processKey (state: WordState) (input: KeyInput) : WordState * EngineAction =
+        processKeyWithConfig state input EngineConfig.Default

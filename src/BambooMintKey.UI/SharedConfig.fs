@@ -18,6 +18,9 @@ type AppConfig = {
     mutable AllowFreeTonePlacement: bool
     mutable EnableVietnameseDictionary: bool
     mutable EnableEnglishBacktracking: bool
+    mutable EnableSymbolShortcode: bool
+    mutable EnableChinesePinyin: bool
+    mutable DefaultChineseScript: byte // 0 = Simplified (Giản thể), 1 = Traditional (Phồn thể)
     mutable InputMethod: byte          // 0 = Telex, 1 = VNI, 2 = Simple Telex
     mutable Charset: byte              // 0 = Unicode dựng sẵn, 1 = Unicode tổ hợp, 2 = TCVN3
     mutable ToggleHotkey: byte         // 0 = Ctrl+Shift, 1 = Alt+Z, 2 = Ctrl+Space, 3 = None, 4 = Custom
@@ -38,6 +41,9 @@ type AppConfig = {
         AllowFreeTonePlacement = true
         EnableVietnameseDictionary = true
         EnableEnglishBacktracking = true
+        EnableSymbolShortcode = true
+        EnableChinesePinyin = true
+        DefaultChineseScript = 0uy
         InputMethod = 0uy
         Charset = 0uy
         ToggleHotkey = 0uy
@@ -191,6 +197,10 @@ module ConfigStore =
                     cfg.EnablePreedit <- if span.Length > 21 then span[21] <> 0uy else false
                     cfg.EnableVietnameseDictionary <- if span.Length > 22 then span[22] <> 0uy else true
                     cfg.EnableEnglishBacktracking <- if span.Length > 23 then span[23] <> 0uy else true
+                    if span.Length > 28 && span[28] = 0xA5uy then
+                        cfg.EnableSymbolShortcode <- span[25] <> 0uy
+                        cfg.EnableChinesePinyin <- span[26] <> 0uy
+                        cfg.DefaultChineseScript <- span[27]
                     cfg.InputMethod <- span[5]
                     cfg.Charset <- span[6]
                     cfg.ToggleHotkey <- 0uy
@@ -242,6 +252,12 @@ module ConfigStore =
                     elif has "enableVietnameseDictionary" "true" then cfg.EnableVietnameseDictionary <- true
                     if has "enableEnglishBacktracking" "false" then cfg.EnableEnglishBacktracking <- false
                     elif has "enableEnglishBacktracking" "true" then cfg.EnableEnglishBacktracking <- true
+                    if has "enableSymbolShortcode" "false" then cfg.EnableSymbolShortcode <- false
+                    elif has "enableSymbolShortcode" "true" then cfg.EnableSymbolShortcode <- true
+                    if has "enableChinesePinyin" "false" then cfg.EnableChinesePinyin <- false
+                    elif has "enableChinesePinyin" "true" then cfg.EnableChinesePinyin <- true
+                    if has "defaultChineseScript" "1" then cfg.DefaultChineseScript <- 1uy
+                    elif has "defaultChineseScript" "0" then cfg.DefaultChineseScript <- 0uy
                     if has "inputMethod" "1" then cfg.InputMethod <- 1uy
                     elif has "inputMethod" "2" then cfg.InputMethod <- 2uy
                     if has "charset" "1" then cfg.Charset <- 1uy
@@ -294,7 +310,7 @@ module ConfigStore =
                 if String.IsNullOrWhiteSpace(macroEntries) then "  \"macros\": {}"
                 else sprintf "  \"macros\": {\n%s\n  }" macroEntries
 
-            let json = sprintf "{\n  \"version\": %d,\n  \"isVietnameseMode\": %b,\n  \"inputMethod\": %d,\n  \"charset\": %d,\n  \"toggleHotkey\": %d,\n  \"hotkeyVKey\": %u,\n  \"hotkeyModifiers\": %u,\n  \"toneStyle\": %d,\n  \"allowRepeatKeyUndo\": %b,\n  \"allowLeadingWAsU\": %b,\n  \"allowFreeTonePlacement\": %b,\n  \"enablePreedit\": %b,\n  \"enableVietnameseDictionary\": %b,\n  \"enableEnglishBacktracking\": %b,\n  \"startWithWindows\": %b,\n  \"macroEnabled\": %b,\n%s\n}"
+            let json = sprintf "{\n  \"version\": %d,\n  \"isVietnameseMode\": %b,\n  \"inputMethod\": %d,\n  \"charset\": %d,\n  \"toggleHotkey\": %d,\n  \"hotkeyVKey\": %u,\n  \"hotkeyModifiers\": %u,\n  \"toneStyle\": %d,\n  \"allowRepeatKeyUndo\": %b,\n  \"allowLeadingWAsU\": %b,\n  \"allowFreeTonePlacement\": %b,\n  \"enablePreedit\": %b,\n  \"enableVietnameseDictionary\": %b,\n  \"enableEnglishBacktracking\": %b,\n  \"enableSymbolShortcode\": %b,\n  \"enableChinesePinyin\": %b,\n  \"defaultChineseScript\": %d,\n  \"startWithWindows\": %b,\n  \"macroEnabled\": %b,\n%s\n}"
                         cfg.Version
                         cfg.IsVietnameseMode
                         (int cfg.InputMethod)
@@ -309,6 +325,9 @@ module ConfigStore =
                         cfg.EnablePreedit
                         cfg.EnableVietnameseDictionary
                         cfg.EnableEnglishBacktracking
+                        cfg.EnableSymbolShortcode
+                        cfg.EnableChinesePinyin
+                        (int cfg.DefaultChineseScript)
                         cfg.StartWithWindows
                         cfg.MacroEnabled
                         macrosBlock
@@ -335,6 +354,11 @@ module ConfigStore =
                     if span.Length > 21 then span[21] <- if cfg.EnablePreedit then 1uy else 0uy
                     if span.Length > 22 then span[22] <- if cfg.EnableVietnameseDictionary then 1uy else 0uy
                     if span.Length > 23 then span[23] <- if cfg.EnableEnglishBacktracking then 1uy else 0uy
+                    if span.Length > 28 then
+                        span[25] <- if cfg.EnableSymbolShortcode then 1uy else 0uy
+                        span[26] <- if cfg.EnableChinesePinyin then 1uy else 0uy
+                        span[27] <- cfg.DefaultChineseScript
+                        span[28] <- 0xA5uy
                     span[5] <- cfg.InputMethod
                     span[6] <- cfg.Charset
                     span[7] <- 0uy

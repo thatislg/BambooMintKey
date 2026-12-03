@@ -116,7 +116,7 @@ public static unsafe class CompositionManager
             var updateAction = (Types.EngineAction.UpdateComposition)action;
             var candidatePage = BridgeStateManager.TryGetCurrentCandidatePage();
             bool uiHostAlive = candidatePage != null && CandidatePopupWindow.IsUiHostRunning();
-            string textToWrite = uiHostAlive ? "::" + candidatePage!.RawQuery : updateAction.newText;
+            string textToWrite = uiHostAlive ? candidatePage!.HeaderQuery : updateAction.newText;
 
             RequestEdit(service, pContext, EditActionType.UpdateText, textToWrite);
 
